@@ -1526,3 +1526,110 @@ body { background: var(--cream); color: var(--ink); }
   .stage-bubble,
   .persona-bubble { animation: none; }
 }
+
+/* =====================================================================
+   오붓 그린 테마 — 시스템 설정(prefers-color-scheme)을 따라
+   라이트: 화이트 & 그린 / 다크: 블랙 & 그린. 메인 그린은 오붓 로고색 #2b3e2f.
+   위쪽 토이 스튜디오 규칙의 색만 덮어씁니다.
+   ===================================================================== */
+:root {
+  color-scheme: light dark;
+  --obud-green: #2b3e2f;
+  --obud-green-edge: #17231a;
+  --obud-green-hi: #9fd3a6; /* 다크 배경 위 글자·핀용 밝은 그린 */
+
+  --cream: #f4f6f3;      /* 페이지 바탕 */
+  --paper: #ffffff;      /* 카드 */
+  --soft: #f6f8f5;       /* 카드 안 박스·입력 */
+  --edge: #d9e2d9;       /* 두툼한 아래 그림자 */
+  --line: #d9e2d9;
+  --ink: #1e2a21;
+  --ink-dim: #5e6b61;
+  --coral: var(--obud-green);        /* 메인 버튼·1위 배지 */
+  --coral-edge: var(--obud-green-edge);
+  --mint: var(--obud-green);         /* 랜딩 언덕 */
+  --peach: #e3ece3;                  /* 1위 카드·받침대·태그 */
+  --peach-edge: #c5d3c6;
+  --mint-soft: #eef3ee;
+  --sky-soft: #f1f5f0;
+  --pink-soft: #e8efe8;
+  --tip-chip: #dde8dd;
+  --surface-pop: #ffffff;            /* 말풍선·알약 */
+}
+.display,
+.persona-title,
+.section-label,
+.roster-title { color: var(--obud-green); }
+.brand-row .persona-wordmark,
+.persona-top .persona-wordmark { color: var(--obud-green); }
+.tip-list li::before { background: var(--tip-chip); color: var(--ink); }
+.section-label .sec-num { background: var(--obud-green); color: #fff; }
+.seg.active { background: var(--obud-green); border-color: var(--obud-green); color: #fff; }
+.persona-why { background: var(--obud-green); color: #fff; }
+html { background: var(--cream); }
+.persona-why .num { color: var(--obud-green-hi) !important; }
+.gate-card { background: var(--obud-green); box-shadow: 0 6px 0 var(--obud-green-edge); }
+.pill,
+.stage-bubble,
+.persona-bubble,
+.reco-rarity,
+.reco.reco-locked .reco-thumb,
+.btn-ghost { background: var(--surface-pop); color: var(--ink); }
+.persona-bubble::after { border-top-color: var(--surface-pop); }
+.studio-card { background: var(--paper); }
+.ohaeng-track { background: var(--mint-soft); }
+.reco.reco-locked .reco-rank,
+.reco.reco-locked { color: var(--ink-dim); }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cream: #0e120f;
+    --paper: #1a211c;
+    --soft: #141a16;
+    --edge: #050706;
+    --line: #2a332c;
+    --ink: #eef2ec;
+    --ink-dim: #9daa9f;
+    --coral-edge: #000000;
+    --peach: var(--obud-green);
+    --peach-edge: #1b271e;
+    --mint-soft: #223026;
+    --sky-soft: #1f2922;
+    --pink-soft: #26352a;
+    --tip-chip: var(--obud-green);
+    --surface-pop: #26352a;
+  }
+  /* 검정 위에서는 #2b3e2f 글자가 묻히므로 제목·워드마크는 밝게, 로고 원형은 그린 유지 */
+  .display,
+  .persona-title,
+  .section-label,
+  .roster-title,
+  .brand-row .persona-wordmark,
+  .persona-top .persona-wordmark { color: var(--ink); }
+  .btn-primary { box-shadow: 0 6px 0 #000, inset 0 0 0 2px #4b6a52; }
+  .btn-primary:active { box-shadow: 0 2px 0 #000, inset 0 0 0 2px #4b6a52; }
+  .btn-ghost { box-shadow: 0 6px 0 #000; }
+  .card,
+  .sec,
+  .persona { box-shadow: 0 6px 0 #000; }
+  .gate-card { box-shadow: 0 6px 0 #000, inset 0 0 0 2px #4b6a52; }
+  .input,
+  .select { color: var(--ink); }
+  .notice { background: #3a1f1a; color: #f3b8a8; }
+  .studio-card { border-color: var(--line); }
+  .studio-card:hover { border-color: var(--obud-green-hi); }
+  .studio-map-wrap,
+  .studio-map-empty { border-color: var(--line); }
+  .studio-map-card .studio-card { background: var(--paper); color: var(--ink); }
+  .studio-map-card .muted { color: var(--ink-dim); }
+  .studio-ohaeng,
+  .studio-map-card .studio-ohaeng { color: #8fb6ea; }
+  .studio-schematic,
+  .studio-map { background: #1f2922; }
+  .sm-water { stroke: #2f4a63; }
+  .sm-park { background: #26402c; }
+  .spinner { border-color: var(--line); border-top-color: var(--obud-green-hi); }
+  .reco-pill { background: var(--obud-green-hi); color: #0e120f; }
+  .sm-pin-dot { border-color: #0e120f; }
+  .sm-pin.active .sm-pin-dot { background: var(--obud-green-hi); }
+}
