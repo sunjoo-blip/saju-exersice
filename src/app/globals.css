@@ -1581,8 +1581,9 @@ html { background: var(--cream); }
 .reco.reco-locked .reco-rank,
 .reco.reco-locked { color: var(--ink-dim); }
 
+/* 다크: 시스템이 다크이고 사용자가 라이트로 고정하지 않았을 때 */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --cream: #0e120f;
     --paper: #1a211c;
     --soft: #141a16;
@@ -1599,37 +1600,114 @@ html { background: var(--cream); }
     --tip-chip: var(--obud-green);
     --surface-pop: #26352a;
   }
-  /* 검정 위에서는 #2b3e2f 글자가 묻히므로 제목·워드마크는 밝게, 로고 원형은 그린 유지 */
+  :root:not([data-theme="light"]) /* 검정 위에서는 #2b3e2f 글자가 묻히므로 제목·워드마크는 밝게,
+  :root:not([data-theme="light"]) 로고 원형은 그린 유지 */
   .display,
-  .persona-title,
-  .section-label,
-  .roster-title,
-  .brand-row .persona-wordmark,
-  .persona-top .persona-wordmark { color: var(--ink); }
-  .btn-primary { box-shadow: 0 6px 0 #000, inset 0 0 0 2px #4b6a52; }
-  .btn-primary:active { box-shadow: 0 2px 0 #000, inset 0 0 0 2px #4b6a52; }
-  .btn-ghost { box-shadow: 0 6px 0 #000; }
-  .card,
-  .sec,
-  .persona { box-shadow: 0 6px 0 #000; }
-  .gate-card { box-shadow: 0 6px 0 #000, inset 0 0 0 2px #4b6a52; }
-  .input,
-  .select { color: var(--ink); }
-  .notice { background: #3a1f1a; color: #f3b8a8; }
-  .studio-card { border-color: var(--line); }
-  .studio-card:hover { border-color: var(--obud-green-hi); }
-  .studio-map-wrap,
-  .studio-map-empty { border-color: var(--line); }
-  .studio-map-card .studio-card { background: var(--paper); color: var(--ink); }
-  .studio-map-card .muted { color: var(--ink-dim); }
-  .studio-ohaeng,
-  .studio-map-card .studio-ohaeng { color: #8fb6ea; }
-  .studio-schematic,
-  .studio-map { background: #1f2922; }
-  .sm-water { stroke: #2f4a63; }
-  .sm-park { background: #26402c; }
-  .spinner { border-color: var(--line); border-top-color: var(--obud-green-hi); }
-  .reco-pill { background: var(--obud-green-hi); color: #0e120f; }
-  .sm-pin-dot { border-color: #0e120f; }
-  .sm-pin.active .sm-pin-dot { background: var(--obud-green-hi); }
+  :root:not([data-theme="light"]) .persona-title,
+  :root:not([data-theme="light"]) .section-label,
+  :root:not([data-theme="light"]) .roster-title,
+  :root:not([data-theme="light"]) .brand-row .persona-wordmark,
+  :root:not([data-theme="light"]) .persona-top .persona-wordmark { color: var(--ink); }
+  :root:not([data-theme="light"]) .btn-primary { box-shadow: 0 6px 0 #000, inset 0 0 0 2px #4b6a52; }
+  :root:not([data-theme="light"]) .btn-primary:active { box-shadow: 0 2px 0 #000, inset 0 0 0 2px #4b6a52; }
+  :root:not([data-theme="light"]) .btn-ghost { box-shadow: 0 6px 0 #000; }
+  :root:not([data-theme="light"]) .card,
+  :root:not([data-theme="light"]) .sec,
+  :root:not([data-theme="light"]) .persona { box-shadow: 0 6px 0 #000; }
+  :root:not([data-theme="light"]) .gate-card { box-shadow: 0 6px 0 #000, inset 0 0 0 2px #4b6a52; }
+  :root:not([data-theme="light"]) .input,
+  :root:not([data-theme="light"]) .select { color: var(--ink); }
+  :root:not([data-theme="light"]) .notice { background: #3a1f1a; color: #f3b8a8; }
+  :root:not([data-theme="light"]) .studio-card { border-color: var(--line); }
+  :root:not([data-theme="light"]) .studio-card:hover { border-color: var(--obud-green-hi); }
+  :root:not([data-theme="light"]) .studio-map-wrap,
+  :root:not([data-theme="light"]) .studio-map-empty { border-color: var(--line); }
+  :root:not([data-theme="light"]) .studio-map-card .studio-card { background: var(--paper); color: var(--ink); }
+  :root:not([data-theme="light"]) .studio-map-card .muted { color: var(--ink-dim); }
+  :root:not([data-theme="light"]) .studio-ohaeng,
+  :root:not([data-theme="light"]) .studio-map-card .studio-ohaeng { color: #8fb6ea; }
+  :root:not([data-theme="light"]) .studio-schematic,
+  :root:not([data-theme="light"]) .studio-map { background: #1f2922; }
+  :root:not([data-theme="light"]) .sm-water { stroke: #2f4a63; }
+  :root:not([data-theme="light"]) .sm-park { background: #26402c; }
+  :root:not([data-theme="light"]) .spinner { border-color: var(--line); border-top-color: var(--obud-green-hi); }
+  :root:not([data-theme="light"]) .reco-pill { background: var(--obud-green-hi); color: #0e120f; }
+  :root:not([data-theme="light"]) .sm-pin-dot { border-color: #0e120f; }
+  :root:not([data-theme="light"]) .sm-pin.active .sm-pin-dot { background: var(--obud-green-hi); }
 }
+
+/* 다크: 사용자가 오른쪽 아래 버튼으로 다크를 고른 경우(시스템 설정 무시) */
+:root[data-theme="dark"] {
+  --cream: #0e120f;
+  --paper: #1a211c;
+  --soft: #141a16;
+  --edge: #050706;
+  --line: #2a332c;
+  --ink: #eef2ec;
+  --ink-dim: #9daa9f;
+  --coral-edge: #000000;
+  --peach: var(--obud-green);
+  --peach-edge: #1b271e;
+  --mint-soft: #223026;
+  --sky-soft: #1f2922;
+  --pink-soft: #26352a;
+  --tip-chip: var(--obud-green);
+  --surface-pop: #26352a;
+}
+:root[data-theme="dark"] /* 검정 위에서는 #2b3e2f 글자가 묻히므로 제목·워드마크는 밝게,
+:root[data-theme="dark"] 로고 원형은 그린 유지 */
+.display,
+:root[data-theme="dark"] .persona-title,
+:root[data-theme="dark"] .section-label,
+:root[data-theme="dark"] .roster-title,
+:root[data-theme="dark"] .brand-row .persona-wordmark,
+:root[data-theme="dark"] .persona-top .persona-wordmark { color: var(--ink); }
+:root[data-theme="dark"] .btn-primary { box-shadow: 0 6px 0 #000, inset 0 0 0 2px #4b6a52; }
+:root[data-theme="dark"] .btn-primary:active { box-shadow: 0 2px 0 #000, inset 0 0 0 2px #4b6a52; }
+:root[data-theme="dark"] .btn-ghost { box-shadow: 0 6px 0 #000; }
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .sec,
+:root[data-theme="dark"] .persona { box-shadow: 0 6px 0 #000; }
+:root[data-theme="dark"] .gate-card { box-shadow: 0 6px 0 #000, inset 0 0 0 2px #4b6a52; }
+:root[data-theme="dark"] .input,
+:root[data-theme="dark"] .select { color: var(--ink); }
+:root[data-theme="dark"] .notice { background: #3a1f1a; color: #f3b8a8; }
+:root[data-theme="dark"] .studio-card { border-color: var(--line); }
+:root[data-theme="dark"] .studio-card:hover { border-color: var(--obud-green-hi); }
+:root[data-theme="dark"] .studio-map-wrap,
+:root[data-theme="dark"] .studio-map-empty { border-color: var(--line); }
+:root[data-theme="dark"] .studio-map-card .studio-card { background: var(--paper); color: var(--ink); }
+:root[data-theme="dark"] .studio-map-card .muted { color: var(--ink-dim); }
+:root[data-theme="dark"] .studio-ohaeng,
+:root[data-theme="dark"] .studio-map-card .studio-ohaeng { color: #8fb6ea; }
+:root[data-theme="dark"] .studio-schematic,
+:root[data-theme="dark"] .studio-map { background: #1f2922; }
+:root[data-theme="dark"] .sm-water { stroke: #2f4a63; }
+:root[data-theme="dark"] .sm-park { background: #26402c; }
+:root[data-theme="dark"] .spinner { border-color: var(--line); border-top-color: var(--obud-green-hi); }
+:root[data-theme="dark"] .reco-pill { background: var(--obud-green-hi); color: #0e120f; }
+:root[data-theme="dark"] .sm-pin-dot { border-color: #0e120f; }
+:root[data-theme="dark"] .sm-pin.active .sm-pin-dot { background: var(--obud-green-hi); }
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* 테마 전환 버튼 */
+.theme-toggle {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 50;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-pop);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--edge), 0 6px 16px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+.theme-toggle:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+.theme-toggle:focus-visible { outline: 3px solid var(--obud-green-hi); outline-offset: 2px; }
