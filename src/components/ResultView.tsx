@@ -331,11 +331,9 @@ export default function ResultView({
 
       {/* ===== 나의 운동 성향 ===== */}
       <section className="sec">
-        <SecHead num="02" label="나의 운동 성향" locked={locked} />
+        <SecHead num="02" label="나의 운동 성향" />
         {rec ? (
-          <Locked locked={locked} placeholder="시작 버튼을 누르기까지 오래 걸리는 타입이에요. 대신 루틴이 되면…">
-            <p className="sec-quote">{rec.tendency}</p>
-          </Locked>
+          <p className="sec-quote">{rec.tendency}</p>
         ) : (
           !recError && <Skeleton lines={3} />
         )}
@@ -416,7 +414,7 @@ export default function ResultView({
               <div className="gate-card" id="gate">
                 <p className="gate-title">더 보고 싶다면?</p>
                 <p className="gate-sub">
-                  {OBUD_LOGIN_ON ? "카카오 로그인 시 " : ""}2위·1위, 운동 성향, 꾸준히 하는 팁, 부족한 기운, 맞춤 스튜디오까지 전부 열려요.
+                  {OBUD_LOGIN_ON ? "카카오 로그인 시 " : ""}2위·1위, 27년 운동 개운법, 맞춤 스튜디오까지 전부 열려요.
                 </p>
                 <button type="button" className="btn btn-kakao" onClick={unlock}>
                   {OBUD_LOGIN_ON ? "카카오로 3초 만에 1위 보기" : "두근두근 1위 보기"}
