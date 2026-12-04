@@ -131,6 +131,11 @@ export default function ResultView({
     setSharing(true);
     try {
       if (navigator.share) {
+        if (locked) {
+          // 잠금 상태에선 부적 이미지 없이 링크만 공유
+          await navigator.share({ text, url: siteUrl() });
+          return;
+        }
         try {
           const blob = await (await fetch(await renderCard())).blob();
           const file = new File([blob], "unwoonpalja.png", { type: "image/png" });
@@ -432,7 +437,7 @@ export default function ResultView({
         ))}
 
       {/* ===== 행운부적 저장 (05 · 360×640 → 1080×1920) =====
-          잠금 전엔 공개된 3위, 로그인 후엔 1위를 '나랑 맞는 운동'으로 넣음 */}
+          잠금 전엔 미리보기를 블러 처리하고 저장 대신 로그인 버튼. 로그인 후엔 1위가 '나랑 맞는 운동' */}
       {rec && (
         <section className="ny-save">
           <h3>나만의 운동 행운부적 받기</h3>
@@ -441,7 +446,16 @@ export default function ResultView({
             <br />
             친구는 무슨 동물이 나오는지 공유해 보세요.
           </p>
-          <div className="ny-save-preview-wrap" aria-hidden>
+          <div className={`ny-save-preview-wrap${locked ? " is-locked" : ""}`} aria-hidden>
+            {locked && (
+              <span className="ny-save-lock">
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+                  <path d="M8 10 V7 a4 4 0 0 1 8 0 V10" fill="none" stroke="currentColor" strokeWidth="2" />
+                </svg>
+                로그인 후 공개
+              </span>
+            )}
             <div className="ny-save-scale">
               <div ref={cardRef} className="ny-capture">
                 <Ribbon width={84} style={{ top: 2 }} />
@@ -474,7 +488,7 @@ export default function ResultView({
                     </div>
                     <div>
                       <dt>나랑 맞는 운동</dt>
-                      <dd>{(locked ? recos[2] : recos[0])?.name ?? "-"}</dd>
+                      <dd>{locked ? "???" : (recos[0]?.name ?? "-")}</dd>
                     </div>
                   </dl>
                   <p className="ny-cap-msg">
@@ -493,12 +507,18 @@ export default function ResultView({
               </div>
             </div>
           </div>
-          <button className="btn btn-primary" onClick={saveImage} disabled={saving}>
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ marginRight: 8, verticalAlign: -3 }}>
-              <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            {saving ? "부적 만드는 중…" : "행운부적 이미지 저장하기"}
-          </button>
+          {locked ? (
+            <button type="button" className="btn btn-kakao" onClick={unlock}>
+              카카오 로그인하고 행운부적 받기
+            </button>
+          ) : (
+            <button className="btn btn-primary" onClick={saveImage} disabled={saving}>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ marginRight: 8, verticalAlign: -3 }}>
+                <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {saving ? "부적 만드는 중…" : "행운부적 이미지 저장하기"}
+            </button>
+          )}
           <div className="ny-share-row">
             <button className="btn btn-ghost" onClick={share} disabled={sharing}>
               {copied ? "링크 복사됨 ✓" : "친구에게 공유하기"}
