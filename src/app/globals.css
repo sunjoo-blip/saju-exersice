@@ -2193,3 +2193,41 @@ html .ny-result .ny-persona-art .persona-bubble::after {
 /* "어디서 시작하지?" 필터 칩: 신년 에디션의 세그먼트(.seg) 초기화(border: 0)가 칩 테두리까지 지워서 복구.
    색은 PlaceCTA 의 chip() 인라인 스타일이 정함 */
 html:root:not(#_) .chips .seg { border-width: 1.5px; border-style: solid; }
+/* 운동명 옆 "?" 설명 말풍선 */
+.ex-help { position: relative; display: inline-flex; vertical-align: middle; margin-left: 6px; }
+.ex-help-btn {
+  width: 20px; height: 20px; padding: 0; border-radius: 50%;
+  border: 1.5px solid currentColor; background: transparent; color: var(--text-muted);
+  font: 700 12px/1 "Noto Sans KR", sans-serif; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.ex-help-btn { position: relative; } /* ::before 터치 영역이 카드 전체로 퍼지지 않게 기준점 고정 */
+.ex-help-btn::before { content: ""; position: absolute; inset: -12px; } /* 터치 영역 44px */
+.ex-help-pop {
+  position: absolute; z-index: 20; bottom: calc(100% + 10px); width: 240px;
+  padding: 10px 12px; border-radius: 12px;
+  background: var(--text); color: var(--bg);
+  font: 500 12.5px/1.55 "Noto Sans KR", sans-serif; text-align: left; letter-spacing: 0;
+  word-break: keep-all; white-space: normal;
+  box-shadow: 0 6px 18px rgba(0,0,0,.18);
+  opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .15s, transform .15s, visibility .15s;
+  pointer-events: none;
+}
+.ex-help-center .ex-help-pop { left: 50%; margin-left: -120px; }
+/* 2·3위 행: 화면 오른쪽으로 넘치지 않게 카드 폭에 맞춰 카드 위쪽에 띄움 */
+.reco:has(.ex-help-left) { position: relative; }
+.ex-help-left { position: static; }
+.ex-help-left .ex-help-pop { left: 12px; right: 12px; width: auto; bottom: calc(100% - 6px); }
+.ex-help-pop::after {
+  content: ""; position: absolute; top: 100%; border: 6px solid transparent; border-top-color: var(--text);
+}
+.ex-help-center .ex-help-pop::after { left: 50%; margin-left: -6px; }
+.ex-help-left .ex-help-pop::after { display: none; }
+.ex-help.is-open .ex-help-pop,
+.ex-help:not(.is-muted) .ex-help-btn:focus-visible + .ex-help-pop { opacity: 1; visibility: visible; transform: none; }
+@media (hover: hover) { .ex-help:not(.is-muted):hover .ex-help-pop { opacity: 1; visibility: visible; transform: none; } }
+/* 운동명과 "?" 버튼 세로 중앙 맞춤 */
+.reco-name:has(.ex-help) { display: flex; align-items: center; flex-wrap: wrap; }
+.reco-top .reco-name:has(.ex-help) { justify-content: center; }
+.reco-name .ex-help { vertical-align: initial; margin-top: 0; transform: translateY(-1.5px); } /* Jua 한글은 글자 잉크가 박스 위쪽에 붙어 있어 살짝 올려야 눈으로 수평 */
+.ex-help-btn { line-height: 20px; padding-bottom: 1px; box-sizing: border-box; }

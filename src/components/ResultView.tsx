@@ -9,6 +9,7 @@ import { EXERCISE_EMOJI, OHAENG_FILL_HINT } from "@/lib/exercise/catalog";
 import { fillTargets } from "@/lib/exercise/pick";
 import OhaengBars from "./OhaengBars";
 import PlaceCTA from "./PlaceCTA";
+import ExerciseHelp from "./ExerciseHelp";
 import Character, { characterSrc, hasScene } from "./Character";
 import { exerciseRarity } from "@/lib/saju/iljuTypes";
 import Brand from "./Brand";
@@ -356,7 +357,10 @@ export default function ResultView({
                     ) : (
                       <div className="reco-emoji-hero" aria-hidden>{EXERCISE_EMOJI[r.name]}</div>
                     )}
-                    <div className="reco-name">{r.name}</div>
+                    <div className="reco-name">
+                      {r.name}
+                      <ExerciseHelp name={r.name} />
+                    </div>
                     <div className="reco-reason">{r.reason}</div>
                     <div className="reco-rarity">60일주 중 {exerciseRarity(r.name)}%만 받는 1위</div>
                   </div>
@@ -402,7 +406,10 @@ export default function ResultView({
                     aria-hidden={hidden || undefined}
                   >
                     <div className="reco-rank">{r.rank}위</div>
-                    <div className="reco-name">{hidden ? "???" : r.name}</div>
+                    <div className="reco-name">
+                      {hidden ? "???" : r.name}
+                      {!hidden && <ExerciseHelp name={r.name} align="left" />}
+                    </div>
                     <div className="reco-reason">
                       {hidden ? "로그인하면 공개되는 추천 이유예요." : r.reason}
                     </div>
