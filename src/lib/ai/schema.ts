@@ -12,8 +12,8 @@ import { ALLOWED_EXERCISES } from "../exercise/catalog";
 export { ALLOWED_EXERCISES };
 
 export const recommendationSchema = z.object({
-  /** 운동 팔자 유형명 (예: "역마의 질주러") */
-  typeName: z.string().min(1).max(30),
+  /** 운동 팔자 유형명 (예: "역마의 질주러") — 60일주 표의 긴 유형명도 통과하도록 넉넉히 허용 */
+  typeName: z.string().min(1).max(50),
   /** 결과지 인트로 멘트 — "앞으로 이런 걸 알려줄게요" (결과지 맨 앞) */
   intro: z.string().min(1).max(200),
   /** 일간 캐릭터 (서버가 60일주 표로 채움) */
