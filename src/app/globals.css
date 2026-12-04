@@ -2152,3 +2152,11 @@ html:root:not(#_) .gate-card { box-shadow: none; }
 .ny-tx-금 { color: #4E5B62 !important; }
 .ny-tx-수 { color: #1D4F78 !important; }
 .ny-capture svg[style*="translateX"] { z-index: 2; }
+/* 로딩: 캔버스 확정안 — 동물 행렬은 화면 아래쪽, 점 3개는 고정 색 */
+.ny-loading { min-height: calc(100svh - 84px); gap: 34px; padding-bottom: 90px; }
+.ny-loading .ny-walk-row { top: auto !important; bottom: 24px; }
+.ny-load-text h2 { font-size: 26px; margin-bottom: 10px; }
+.ny-load-text p { line-height: 1.6; }
+.ny-loading .ny-dots { margin-top: 0; }
+.ny-loading .ny-dots i:nth-child(2) { background: var(--green-200); }
+.ny-loading .ny-dots i:nth-child(3) { background: var(--card-border); }

@@ -212,11 +212,6 @@ export default function ResultView({
 
       <div className="ny-result-top">
         <Brand />
-        {onHome && (
-          <button type="button" className="ny-home" onClick={onHome}>
-            처음으로
-          </button>
-        )}
       </div>
 
       {/* ===== 1. 인트로 — 한지 행운부적 카드 ===== */}

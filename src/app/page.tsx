@@ -178,10 +178,11 @@ export default function Home() {
         return;
       }
       setBase(data);
+      // 2) AI 해석까지 받은 뒤에 결과 화면으로 — 그동안은 로딩(부적) 화면 유지.
+      //    해석이 실패해도 결과 화면으로 넘어가 에러 안내를 보여줌.
+      await loadInterpretation(input);
       setStep("result");
       window.scrollTo({ top: 0 });
-      // 2) AI 해석은 이어서 채움
-      void loadInterpretation(input);
     } catch {
       setErrorMsg("네트워크 오류가 발생했어요. 잠시 후 다시 시도해 주세요.");
       setStep("error");
@@ -363,18 +364,16 @@ const ROSTER = [
 function Loading() {
   return (
     <div className="ny-loading" role="status" aria-live="polite">
-      <div className="ny-load-stage">
-        <WalkingAnimals top={204} />
-        <div className="ny-load-card">
-          <div className="ny-hanji">
-            <div className="ny-hanji-in">
-              <TalismanCorners size={28} inset={22} />
-              <Clover size={96} className="cl-spin" />
-            </div>
+      <WalkingAnimals />
+      <div className="ny-load-card">
+        <div className="ny-hanji">
+          <div className="ny-hanji-in">
+            <TalismanCorners size={28} inset={22} />
+            <Clover size={96} className="cl-spin" />
           </div>
-          <div className="ny-load-seal stamp-in" aria-hidden>
-            obud
-          </div>
+        </div>
+        <div className="ny-load-seal stamp-in" aria-hidden>
+          obud
         </div>
       </div>
       <div className="ny-load-text">
@@ -383,11 +382,11 @@ function Loading() {
           오행과 신살을 살펴
           <br />내 운동 동물을 찾고 있어요.
         </p>
-        <div className="ny-dots" aria-hidden>
-          <i />
-          <i />
-          <i />
-        </div>
+      </div>
+      <div className="ny-dots" aria-hidden>
+        <i />
+        <i />
+        <i />
       </div>
     </div>
   );
