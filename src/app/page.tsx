@@ -11,6 +11,13 @@ import type { AnalyzeResponse, SajuResponse, SajuSuccess } from "@/lib/types";
 
 type Step = "landing" | "input" | "loading" | "result" | "error";
 
+/**
+ * obud 로그인 왕복을 위해 결과를 잠깐 보관하는 세션 키.
+ * 결과(base/rec)는 ephemeral state 라 로그인하러 떠났다 돌아오면 사라지므로,
+ * 떠나기 전에 여기 저장하고 ?unlocked=1 로 복귀하면 복원한다.
+ */
+const RESULT_STORAGE_KEY = "unwoonpalja:result";
+
 export default function Home() {
   const [step, setStep] = useState<Step>("landing");
   // 사주 계산 결과(즉시) + AI 해석(나중에 채움)을 따로 들고 있음
@@ -21,11 +28,56 @@ export default function Home() {
   const [code, setCode] = useState<string>("");
   // 오늘 한도를 넘겼으면 안내 문구(= 버튼 비활성화 신호). null 이면 이용 가능.
   const [blockedMsg, setBlockedMsg] = useState<string | null>(null);
+  // obud 로그인 후 복귀했는지 — true 면 결과지를 잠금 해제 상태로 렌더.
+  const [unlocked, setUnlocked] = useState(false);
 
   // 접속 코드는 localStorage 에 기억해 재입력 수고를 덜어줍니다.
   useEffect(() => {
     setCode(localStorage.getItem("accessCode") ?? "");
   }, []);
+
+  // obud 로그인 후 복귀(?unlocked=1): 저장해 둔 결과를 복원하고 잠금을 푼다.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("unlocked") !== "1") return;
+    try {
+      const saved = sessionStorage.getItem(RESULT_STORAGE_KEY);
+      if (saved) {
+        const { base: b, rec: r, recError: e } = JSON.parse(saved) as {
+          base: SajuSuccess | null;
+          rec: Recommendation | null;
+          recError: string | null;
+        };
+        if (b) {
+          setBase(b);
+          setRec(r ?? null);
+          setRecError(e ?? null);
+          setUnlocked(true);
+          setStep("result");
+          window.scrollTo({ top: 0 });
+        }
+      }
+    } catch {
+      // 저장본이 깨졌으면 그냥 랜딩으로 둔다.
+    }
+    // 마커는 한 번 쓰고 URL 에서 지운다(새로고침/공유 시 깔끔하게).
+    const url = new URL(window.location.href);
+    url.searchParams.delete("unlocked");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  }, []);
+
+  // 결과가 생기면(또는 AI 해석이 채워지면) 세션에 저장 — 로그인 왕복 대비.
+  useEffect(() => {
+    if (step !== "result" || !base) return;
+    try {
+      sessionStorage.setItem(
+        RESULT_STORAGE_KEY,
+        JSON.stringify({ base, rec, recError }),
+      );
+    } catch {
+      // 저장 실패(용량/프라이빗 모드)해도 기능 자체엔 지장 없음.
+    }
+  }, [step, base, rec, recError]);
 
   function saveCode(next: string) {
     setCode(next);
@@ -130,7 +182,12 @@ export default function Home() {
       {step === "loading" && <Loading />}
 
       {step === "result" && base && (
-        <ResultView base={base} rec={rec} recError={recError} />
+        <ResultView
+          base={base}
+          rec={rec}
+          recError={recError}
+          initialUnlocked={unlocked}
+        />
       )}
 
       {step === "error" && (

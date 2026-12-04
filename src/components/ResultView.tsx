@@ -81,10 +81,13 @@ export default function ResultView({
   base,
   rec,
   recError,
+  initialUnlocked = false,
 }: {
   base: SajuSuccess;
   rec: Recommendation | null;
   recError: string | null;
+  /** obud 로그인 후 복귀한 경우 true — 처음부터 잠금이 풀린 상태로 렌더 */
+  initialUnlocked?: boolean;
 }) {
   const { saju } = base;
   const recos = rec?.recommendations ?? [];
@@ -92,7 +95,7 @@ export default function ResultView({
   const [saving, setSaving] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [unlocked, setUnlocked] = useState(false);
+  const [unlocked] = useState(initialUnlocked);
   const dominant = saju.ohaeng.dominant;
   const isMissing = saju.ohaeng.missing.length > 0;
   // 비어 있는 오행이 있으면 그걸 전부, 골고루면 가장 강한 오행의 상생 1개 (예: 금 → 수)
@@ -183,11 +186,15 @@ export default function ResultView({
   const locked = RESULT_GATE_ON && !unlocked;
 
   /**
-   * 잠금 해제. TODO: 오붓 카카오 로그인 연동 후 로그인 성공 시점에 호출.
-   * 지금은 버튼을 누르면 바로 풀리는 임시 동작입니다.
+   * 잠금 해제 = 오붓 카카오 로그인으로 보냄.
+   * 로그인을 마치면 obud 가 ?unlocked=1 마커를 달아 이 페이지로 돌려보내고,
+   * page.tsx 가 저장해 둔 결과를 복원하면서 initialUnlocked=true 로 다시 렌더한다.
+   * (결과 상태는 ephemeral 이라 리다이렉트 전에 sessionStorage 에 저장됨 — page.tsx 참고)
    */
   function unlock() {
-    setUnlocked(true);
+    const obudUrl = process.env.NEXT_PUBLIC_OBUD_URL || "https://www.obud.co";
+    const returnUrl = `${window.location.origin}/?unlocked=1`;
+    window.location.href = `${obudUrl}/login?redirectUrl=${encodeURIComponent(returnUrl)}`;
   }
 
   return (
