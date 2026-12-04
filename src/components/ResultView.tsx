@@ -54,6 +54,16 @@ function Locked({
 const OHAENG_WORD: Record<Ohaeng, string> = { 목: "나무", 화: "불", 토: "흙", 금: "쇠", 수: "물" };
 
 /** 섹션 머리: 01 나랑 잘 맞는 운동 TOP 3 */
+/**
+ * AI 인트로에서 "TOP3·팁… 알려드릴게요" 같은 안내 문장을 떼고 사주 요약만 남김.
+ * (예전 프롬프트로 만든 결과에도 안내 문장이 붙어 있어서 화면에서 한 번 더 거름)
+ */
+function introSummary(intro: string): string {
+  const sentences = intro.match(/[^.!?。]+[.!?。]+["”’)]*\s*|[^.!?。]+$/g) ?? [intro];
+  const kept = sentences.filter((x) => !/알려|TOP\s?3|목차/.test(x));
+  return (kept.length ? kept : sentences).join("").trim();
+}
+
 function SecHead({ num, label, locked }: { num: string; label: string; locked?: boolean }) {
   return (
     <p className="section-label">
@@ -307,8 +317,11 @@ export default function ResultView({
         <div className="ny-intro-box">
           {rec ? (
             <p>
-              {nickname.trim() && <>{nickname.trim()}님, </>}
-              <b>{rec.intro}</b> 27년 이 기운을 보완하기 위해 잘 맞는 운동 TOP3를 알려줄게요.
+              <b>
+                {nickname.trim() && <>{nickname.trim()}님, </>}
+                {introSummary(rec.intro)}
+              </b>{" "}
+              27년 이 기운을 보완하기 위해 잘 맞는 운동 TOP3를 알려줄게요.
             </p>
           ) : (
             !recError && <Skeleton lines={3} />

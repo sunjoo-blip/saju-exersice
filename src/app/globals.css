@@ -2190,3 +2190,6 @@ html .ny-result .ny-persona-art .persona-bubble::after {
 .ny-intro-box { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--soft-box); }
 .ny-intro-box p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--text); word-break: keep-all; }
 .ny-intro-box b { font-weight: 700; }
+/* "어디서 시작하지?" 필터 칩: 신년 에디션의 세그먼트(.seg) 초기화(border: 0)가 칩 테두리까지 지워서 복구.
+   색은 PlaceCTA 의 chip() 인라인 스타일이 정함 */
+html:root:not(#_) .chips .seg { border-width: 1.5px; border-style: solid; }

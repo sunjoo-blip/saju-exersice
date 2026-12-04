@@ -128,9 +128,9 @@ export default function PlaceCTA({
   if (!selected) return null;
 
   const chip = (active: boolean) => ({
-    borderColor: active ? "var(--ink)" : "var(--line)",
-    background: active ? "var(--ink)" : "var(--paper)",
-    color: active ? "var(--paper)" : "var(--ink)",
+    borderColor: active ? "var(--green-700)" : "var(--line)",
+    background: active ? "var(--green-700)" : "var(--paper)",
+    color: active ? "#fff" : "var(--ink)",
     width: "auto",
     flex: "0 0 auto",
   });
