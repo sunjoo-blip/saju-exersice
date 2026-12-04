@@ -401,10 +401,10 @@ export default function ResultView({
               <div className="gate-card" id="gate">
                 <p className="gate-title">더 보고 싶다면?</p>
                 <p className="gate-sub">
-                  {OBUD_LOGIN_ON ? "카카오 로그인 시 " : ""}2위·1위, 27년 운동 개운법, 맞춤 스튜디오까지 전부 열려요.
+                  "카카오 로그인 시 2위, 1위, 27년 운동 개운법, 맞춤 스튜디오까지 전부 열려요.
                 </p>
                 <button type="button" className="btn btn-kakao" onClick={unlock}>
-                  {OBUD_LOGIN_ON ? "카카오로 3초 만에 1위 보기" : "두근두근 1위 보기"}
+                  "카카오로 3초 만에 1위 보기"
                 </button>
               </div>
             )}
