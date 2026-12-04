@@ -26,6 +26,13 @@ function siteUrl(): string {
  */
 const RESULT_GATE_ON = process.env.NEXT_PUBLIC_RESULT_GATE !== "off";
 
+/**
+ * 잠금 해제 시 오붓 카카오 로그인을 거칠지. 오붓 쪽 redirectUrl 처리가 준비되면
+ * NEXT_PUBLIC_OBUD_LOGIN=on 으로 켜면 됨. 꺼져 있으면 버튼을 누르는 즉시 그 자리에서 공개.
+ */
+const OBUD_LOGIN_ON = process.env.NEXT_PUBLIC_OBUD_LOGIN === "on";
+const LOCK_LABEL = OBUD_LOGIN_ON ? "로그인 후 공개" : "잠금 해제 후 공개";
+
 /** 잠긴 섹션: 내용 대신 흐린 자리표시 문구를 보여줌 (실제 내용은 렌더하지 않음) */
 function Locked({
   locked,
@@ -52,7 +59,7 @@ function SecHead({ num, label, locked }: { num: string; label: string; locked?: 
     <p className="section-label">
       <span className="sec-num">{num}</span>
       {label}
-      {locked && <span className="sec-lock">🔒 로그인 후 공개</span>}
+      {locked && <span className="sec-lock">🔒 {LOCK_LABEL}</span>}
     </p>
   );
 }
@@ -95,7 +102,7 @@ export default function ResultView({
   const [saving, setSaving] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [unlocked] = useState(initialUnlocked);
+  const [unlocked, setUnlocked] = useState(initialUnlocked);
   const dominant = saju.ohaeng.dominant;
   const isMissing = saju.ohaeng.missing.length > 0;
   // 비어 있는 오행이 있으면 그걸 전부, 골고루면 가장 강한 오행의 상생 1개 (예: 금 → 수)
@@ -202,6 +209,14 @@ export default function ResultView({
    * (결과 상태는 ephemeral 이라 리다이렉트 전에 sessionStorage 에 저장됨 — page.tsx 참고)
    */
   function unlock() {
+    if (!OBUD_LOGIN_ON) {
+      // 오붓 로그인 연동 전: 바로 잠금 해제하고 1위 카드로 스크롤
+      setUnlocked(true);
+      requestAnimationFrame(() =>
+        document.querySelector(".reco-r1")?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      );
+      return;
+    }
     const obudUrl = process.env.NEXT_PUBLIC_OBUD_URL || "https://www.obud.co";
     const returnUrl = `${window.location.origin}/?unlocked=1`;
     window.location.href = `${obudUrl}/login?redirectUrl=${encodeURIComponent(returnUrl)}`;
@@ -304,7 +319,7 @@ export default function ResultView({
                         <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
                         <path d="M8 10 V7 a4 4 0 0 1 8 0 V10" fill="none" stroke="currentColor" strokeWidth="2" />
                       </svg>
-                      로그인 후 공개
+                      {LOCK_LABEL}
                     </span>
                   </div>
                 );
@@ -341,10 +356,10 @@ export default function ResultView({
               <div className="gate-card" id="gate">
                 <p className="gate-title">더 보고 싶다면?</p>
                 <p className="gate-sub">
-                  카카오 로그인 시 2위·1위, 운동 성향, 꾸준히 하는 팁, 부족한 기운, 맞춤 스튜디오까지 전부 열려요.
+                  {OBUD_LOGIN_ON ? "카카오 로그인 시 " : ""}2위·1위, 운동 성향, 꾸준히 하는 팁, 부족한 기운, 맞춤 스튜디오까지 전부 열려요.
                 </p>
                 <button type="button" className="btn btn-kakao" onClick={unlock}>
-                  카카오로 3초 만에 1위 보기
+                  {OBUD_LOGIN_ON ? "카카오로 3초 만에 1위 보기" : "두근두근 1위 보기"}
                 </button>
               </div>
             )}
@@ -453,7 +468,7 @@ export default function ResultView({
                   <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
                   <path d="M8 10 V7 a4 4 0 0 1 8 0 V10" fill="none" stroke="currentColor" strokeWidth="2" />
                 </svg>
-                로그인 후 공개
+                {LOCK_LABEL}
               </span>
             )}
             <div className="ny-save-scale">
@@ -508,8 +523,8 @@ export default function ResultView({
             </div>
           </div>
           {locked ? (
-            <button type="button" className="btn btn-kakao" onClick={unlock}>
-              카카오 로그인하고 행운부적 받기
+            <button type="button" className={`btn ${OBUD_LOGIN_ON ? "btn-kakao" : "btn-primary"}`} onClick={unlock}>
+              {OBUD_LOGIN_ON ? "카카오 로그인하고 행운부적 받기" : "결과 전부 열고 행운부적 받기"}
             </button>
           ) : (
             <button className="btn btn-primary" onClick={saveImage} disabled={saving}>
