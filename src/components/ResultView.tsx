@@ -296,38 +296,25 @@ export default function ResultView({
           num="04"
           label={`${isMissing ? "부족한 기운" : "채우면 좋은 기운"} · ${targets.map((o) => `${o}(${OHAENG_META[o].hanja})`).join(" · ")}`}
         />
-          <div className="card" style={{ margin: 0 }}>
-            <p style={{ marginTop: 0 }}>
-              {isMissing ? (
-                <>
-                  {targets.map((o) => `${o}(${OHAENG_META[o].hanja})`).join(" · ")} 기운이
-                  비어 있어요.
-                </>
-              ) : (
-                <>
-                  {dominant}({OHAENG_META[dominant].hanja}) 기운이 가장 강해요.{" "}
-                  <strong>
-                    {targets[0]}({OHAENG_META[targets[0]].hanja})
-                  </strong>{" "}
-                  기운을 채워 흘려보내면 균형이 잡혀요.
-                </>
-              )}
+        {/* 한 칸 구성: 오행 막대 → 한 줄 풀이 → 인트로(닉네임 + 볼드 요약 + TOP3 안내) */}
+        <OhaengBars counts={saju.ohaeng.counts} total={saju.ohaeng.total} />
+        <p className="ny-ohaeng-note">
+          {isMissing
+            ? `${targets.map((o) => `${OHAENG_WORD[o]}`).join("·")} 기운이 적어요.`
+            : `${OHAENG_WORD[dominant]} 기운이 가장 강해서, ${OHAENG_WORD[targets[0]]} 기운으로 흘려보내면 균형이 잡혀요.`}{" "}
+          {targets.map((o) => `${OHAENG_FILL_HINT[o]} 운동으로 채워보세요.`).join(" ")}
+        </p>
+        <div className="ny-intro-box">
+          {rec ? (
+            <p>
+              {nickname.trim() && <>{nickname.trim()}님, </>}
+              <b>{rec.intro}</b> 27년 이 기운을 보완하기 위해 잘 맞는 운동 TOP3를 알려줄게요.
             </p>
-            <OhaengBars counts={saju.ohaeng.counts} total={saju.ohaeng.total} />
-            <ul style={{ margin: "12px 0 0", paddingLeft: 18 }} className="muted">
-              {targets.map((o) => (
-                <li key={o} style={{ marginBottom: 4 }}>
-                  {o}: {OHAENG_FILL_HINT[o]} 운동으로 채워보세요
-                </li>
-              ))}
-            </ul>
-          </div>
+          ) : (
+            !recError && <Skeleton lines={3} />
+          )}
+        </div>
       </section>
-
-      <div className="ny-teaser">
-        <h2>지금부터 알려줄게요</h2>
-        {rec ? <p>{rec.intro}</p> : !recError && <div style={{ width: "100%", marginTop: 10 }}><Skeleton lines={3} /></div>}
-      </div>
 
       {/* ===== 나의 운동 성향 ===== */}
       <section className="sec">

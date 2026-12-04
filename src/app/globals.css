@@ -2185,3 +2185,8 @@ html .ny-result .ny-persona-art .persona-bubble::after {
 .ny-persona-art:has(.persona-bubble) { padding-top: 50px; }
 .ny-persona-art:has(.persona-bubble) .toy-char { margin-top: -14px; }
 @media (prefers-reduced-motion: reduce) { html .ny-result .ny-persona-art .persona-bubble { animation: none; } }
+/* 부족한 기운 카드: 막대 + 한 줄 풀이 + 인트로 박스를 한 칸에 */
+.ny-ohaeng-note { margin: 12px 0 0; font-size: 13.5px; line-height: 1.6; color: var(--text-muted); word-break: keep-all; }
+.ny-intro-box { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--soft-box); }
+.ny-intro-box p { margin: 0; font-size: 15px; line-height: 1.7; color: var(--text); word-break: keep-all; }
+.ny-intro-box b { font-weight: 700; }
