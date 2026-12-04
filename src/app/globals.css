@@ -2169,3 +2169,19 @@ html:root:not(#_) .gate-card { box-shadow: none; }
   padding: 7px 12px; border-radius: 999px; background: var(--card); color: var(--text);
   font-size: 12px; font-weight: 700; box-shadow: 0 2px 10px rgba(0,0,0,.12);
 }
+/* 부적 카드 캐릭터 위 말풍선 (잠금 상태에서 게이트로 스크롤) — 한지 위라 라이트 고정 */
+.ny-persona-art { margin: 0; }
+html .ny-result .ny-persona-art .persona-bubble {
+  position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  background: #fff; color: #1E3A20; border: 1.5px solid #CFE0C4;
+  box-shadow: 0 3px 0 #CFE0C4; border-radius: 16px; padding: 7px 14px;
+  font: 500 13px/1.45 "Noto Sans KR", sans-serif; cursor: pointer; white-space: nowrap;
+  animation: pz-lockbob 2.4s ease-in-out infinite;
+}
+html .ny-result .ny-persona-art .persona-bubble b { font-weight: 800; color: #2F7A40; }
+html .ny-result .ny-persona-art .persona-bubble::after {
+  background: #fff; border-right: 1.5px solid #CFE0C4; border-bottom: 1.5px solid #CFE0C4;
+}
+.ny-persona-art:has(.persona-bubble) { padding-top: 50px; }
+.ny-persona-art:has(.persona-bubble) .toy-char { margin-top: -14px; }
+@media (prefers-reduced-motion: reduce) { html .ny-result .ny-persona-art .persona-bubble { animation: none; } }

@@ -243,7 +243,22 @@ export default function ResultView({
               {who}의 일주 · {ilju}({iljuHanja})
             </span>
             {rec?.character ? (
-              <Character name={rec.character} size={170} />
+              <div className="persona-art ny-persona-art">
+                <Character name={rec.character} size={170} />
+                {locked && (
+                  <button
+                    type="button"
+                    className="persona-bubble"
+                    onClick={() =>
+                      document.getElementById("gate")?.scrollIntoView({ behavior: "smooth", block: "center" })
+                    }
+                  >
+                    나는 어떤 운동이 잘 맞을까?
+                    <br />
+                    <b>두근두근…</b>
+                  </button>
+                )}
+              </div>
             ) : (
               <div style={{ height: 170, display: "grid", placeItems: "center" }}>
                 <Clover size={90} className="cl-spin" />
