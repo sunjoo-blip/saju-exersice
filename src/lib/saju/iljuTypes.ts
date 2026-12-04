@@ -47,8 +47,8 @@ export const ILJU_TYPES: Record<string, IljuType> = {
   병술: { ilju: "병술", hanja: "丙戌", character: "사자", typeName: "친구가 힘들다 하면 약속 다 취소하고 달려가는 사자", hook: "의리 있고 뜨거운, 같이 하면 끝까지 가는 팔자", exercise: "스피닝" },
   정해: { ilju: "정해", hanja: "丁亥", character: "여우", typeName: "마음 열기까지 오래 걸려도, 한 번 열면 다 주는 여우", hook: "감성 충만, 몸보다 마음이 먼저 풀려야 하는 타입", exercise: "요가" },
   무자: { ilju: "무자", hanja: "戊子", character: "곰", typeName: "10년째 한 단골집만 가는 곰", hook: "묵묵하게 쌓아서 결국 제일 단단해지는 팔자", exercise: "GYM" },
-  기축: { ilju: "기축", hanja: "己丑", character: "다람쥐", typeName: "시동 걸리면 쳇바퀴 절대 안 멈추는 성실 다람쥐", hook: "시작은 느려도 한 번 루틴 되면 절대 안 빠지는 타입", exercise: "필라테스" },
-  경인: { ilju: "경인", hanja: "庚寅", character: "토끼", typeName: "설명서 던져두고 일단 나사부터 조이는 직진 토끼", hook: "직진 본능, 생각보다 몸이 먼저 나가는 팔자", exercise: "복싱" },
+  기축: { ilju: "기축", hanja: "己丑", character: "다람쥐", typeName: "한 번 정한 아침 루틴은 태풍 와도 지키는 성실 다람쥐", hook: "시작은 느려도 한 번 루틴 되면 절대 안 빠지는 타입", exercise: "필라테스" },
+  경인: { ilju: "경인", hanja: "庚寅", character: "토끼", typeName: "신호 바뀌기 0.1초 전에 이미 한 발 나가 있는 직진 토끼", hook: "직진 본능, 생각보다 몸이 먼저 나가는 팔자", exercise: "복싱" },
   신묘: { ilju: "신묘", hanja: "辛卯", character: "학", typeName: "구김 1도 없이 옷빨 받는 패션피플 학", hook: "날렵하고 예민한 미감, 라인이 살아나는 운동이 찰떡", exercise: "발레", memo: "남성이면 대체 운동 필요" },
   임진: { ilju: "임진", hanja: "壬辰", character: "돌고래", typeName: "새해 목표가 우주 정복인 야망 돌고래", hook: "스케일 큰 야망가, 큰 목표가 있어야 움직이는 팔자", exercise: "하이록스 공식", memo: "대회 목표형" },
   계사: { ilju: "계사", hanja: "癸巳", character: "거북이", typeName: "등껍질 벗으면 체육대회 에이스 되는 반전 거북이", hook: "차분해 보여도 속은 뜨거운, 반전 체력의 소유자", exercise: "스피닝" },
@@ -61,7 +61,7 @@ export const ILJU_TYPES: Record<string, IljuType> = {
   경자: { ilju: "경자", hanja: "庚子", character: "토끼", typeName: "가계부 1원 오차도 딱 잡아내는 냉철 토끼", hook: "차갑고 냉철하게, 기록 재는 맛에 운동하는 팔자", exercise: "GYM" },
   신축: { ilju: "신축", hanja: "辛丑", character: "학", typeName: "하루 1%씩 쌓아서 결국 제일 빛나는 학", hook: "묵묵하게 다듬어 결국 빛나는 대기만성형", exercise: "바레", memo: "남성이면 대체 운동 필요" },
   임인: { ilju: "임인", hanja: "壬寅", character: "돌고래", typeName: "지도 없이 발길 닿는 대로 여행하는 돌고래", hook: "자유로운 영혼, 틀에 박힌 운동은 3일 만에 질리는 타입", exercise: "플라잉 요가", memo: "역마살 많으면 패스 연결" },
-  계묘: { ilju: "계묘", hanja: "癸卯", character: "거북이", typeName: "스트레칭부터 천천히 시동 거는 섬세 거북이", hook: "순하고 섬세, 몸을 살살 달래줘야 오래 가는 팔자", exercise: "요가" },
+  계묘: { ilju: "계묘", hanja: "癸卯", character: "거북이", typeName: "알람 5분 간격으로 3개 맞춰두고 천천히 일어나는 섬세 거북이", hook: "순하고 섬세, 몸을 살살 달래줘야 오래 가는 팔자", exercise: "요가" },
   갑진: { ilju: "갑진", hanja: "甲辰", character: "기린", typeName: "PT 1회 받고 바디프로필 날짜부터 잡는 기린", hook: "크게 클 그릇, 몸도 꾸준히 키울수록 빛나는 타입", exercise: "크로스핏" },
   을사: { ilju: "을사", hanja: "乙巳", character: "고양이", typeName: "재미없으면 3일, 재밌으면 3년 가는 고양이", hook: "화려하고 재치 있는, 재밌어야 계속하는 팔자", exercise: "번지 피트니스" },
   병오: { ilju: "병오", hanja: "丙午", character: "사자", typeName: "밤새 놀고도 다음 날 제일 쌩쌩한 사자", hook: "에너지 최고치, 쏟아내지 않으면 터지는 팔자", exercise: "복싱" },
@@ -81,7 +81,7 @@ export const ILJU_TYPES: Record<string, IljuType> = {
   경신: { ilju: "경신", hanja: "庚申", character: "토끼", typeName: "러닝 3일 차에 풀코스 마라톤 접수하는 토끼", hook: "강한 걸 강하게, 고강도 아니면 운동이 아닌 팔자", exercise: "F45/FS8" },
   신유: { ilju: "신유", hanja: "辛酉", character: "학", typeName: "잘못 쓴 글자 하나에 다이어리 찢는 학", hook: "날 선 완벽주의, 정확한 동작 하나에 희열을 느끼는 팔자", exercise: "발레", memo: "남성이면 대체 운동 필요" },
   임술: { ilju: "임술", hanja: "壬戌", character: "돌고래", typeName: "평일 배터리 0%까지 다 쓰고 주말 내내 충전하는 돌고래", hook: "파도 같은 기복, 세게 쏟아내고 푹 쉬어야 하는 팔자", exercise: "스피닝" },
-  계해: { ilju: "계해", hanja: "癸亥", character: "거북이", typeName: "시동은 늦게 걸려도 출발하면 끝까지 가는 거북이", hook: "느려 보여도 한 번 시작하면 절대 안 멈추는 팔자", exercise: "바레", memo: "남성이면 대체 운동 필요" },
+  계해: { ilju: "계해", hanja: "癸亥", character: "거북이", typeName: "한 번 출발하면 휴게소도 안 들르는 거북이", hook: "느려 보여도 한 번 시작하면 절대 안 멈추는 팔자", exercise: "바레", memo: "남성이면 대체 운동 필요" },
 };
 
 /** 일주(일간+일지 한글)로 타입 조회. 예: iljuType("계", "해") */
