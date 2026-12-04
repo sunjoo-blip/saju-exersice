@@ -506,7 +506,10 @@ export default function ResultView({
                   <div className="ny-cap-art">
                     <Clover size={132} color="#E4F2DC" />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {rec.character && <img src={characterSrc(rec.character, undefined, false) ?? ""} alt="" />}
+                    {rec.character && (
+                      // 잠금 해제 후엔 1위 운동하는 장면, 잠금 상태(블러 미리보기)에선 기본 포즈
+                      <img src={characterSrc(rec.character, locked ? undefined : recos[0]?.name, false) ?? ""} alt="" />
+                    )}
                   </div>
                   <p className="ny-cap-name">{rec.typeName}</p>
                   <span className="ny-cap-chip">
