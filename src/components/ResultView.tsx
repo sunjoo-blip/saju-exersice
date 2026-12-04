@@ -9,8 +9,10 @@ import { EXERCISE_EMOJI, OHAENG_FILL_HINT } from "@/lib/exercise/catalog";
 import { fillTargets } from "@/lib/exercise/pick";
 import OhaengBars from "./OhaengBars";
 import PlaceCTA from "./PlaceCTA";
-import Character, { hasScene } from "./Character";
-import { exerciseRarity, iljuNumber } from "@/lib/saju/iljuTypes";
+import Character, { characterSrc, hasScene } from "./Character";
+import { exerciseRarity } from "@/lib/saju/iljuTypes";
+import Brand from "./Brand";
+import { Clover, HangingPollock, ObudSeal, Ribbon } from "./Ornaments";
 
 /** 공유 링크 — 환경변수가 없으면 현재 접속 도메인 사용 (localhost 링크가 공유되던 문제 방지) */
 function siteUrl(): string {
@@ -23,6 +25,13 @@ function siteUrl(): string {
  *    로그인 연동 시 2·1위/상세는 서버에서 로그인 후에만 내려주도록 바꿔야 합니다.
  */
 const RESULT_GATE_ON = process.env.NEXT_PUBLIC_RESULT_GATE !== "off";
+
+/**
+ * 잠금 해제 시 오붓 카카오 로그인을 거칠지. 오붓 쪽 redirectUrl 처리가 준비되면
+ * NEXT_PUBLIC_OBUD_LOGIN=on 으로 켜면 됨. 꺼져 있으면 버튼을 누르는 즉시 그 자리에서 공개.
+ */
+const OBUD_LOGIN_ON = process.env.NEXT_PUBLIC_OBUD_LOGIN === "on";
+const LOCK_LABEL = OBUD_LOGIN_ON ? "로그인 후 공개" : "잠금 해제 후 공개";
 
 /** 잠긴 섹션: 내용 대신 흐린 자리표시 문구를 보여줌 (실제 내용은 렌더하지 않음) */
 function Locked({
@@ -43,13 +52,6 @@ function Locked({
 }
 
 const OHAENG_WORD: Record<Ohaeng, string> = { 목: "나무", 화: "불", 토: "흙", 금: "쇠", 수: "물" };
-const OHAENG_DOT: Record<Ohaeng, string> = {
-  목: "#6f9e6a",
-  화: "#d9794a",
-  토: "#c9a24a",
-  금: "#9a9a92",
-  수: "#5f86bf",
-};
 
 /** 섹션 머리: 01 나랑 잘 맞는 운동 TOP 3 */
 function SecHead({ num, label, locked }: { num: string; label: string; locked?: boolean }) {
@@ -57,7 +59,7 @@ function SecHead({ num, label, locked }: { num: string; label: string; locked?: 
     <p className="section-label">
       <span className="sec-num">{num}</span>
       {label}
-      {locked && <span className="sec-lock">🔒 로그인 후 공개</span>}
+      {locked && <span className="sec-lock">🔒 {LOCK_LABEL}</span>}
     </p>
   );
 }
@@ -81,10 +83,18 @@ export default function ResultView({
   base,
   rec,
   recError,
+  initialUnlocked = false,
+  nickname = "",
+  onHome,
 }: {
   base: SajuSuccess;
   rec: Recommendation | null;
   recError: string | null;
+  /** obud 로그인 후 복귀한 경우 true — 처음부터 잠금이 풀린 상태로 렌더 */
+  initialUnlocked?: boolean;
+  /** 입력한 닉네임 (없으면 "나") — 부적 칩/저장 이미지 상단 문구용 */
+  nickname?: string;
+  onHome?: () => void;
 }) {
   const { saju } = base;
   const recos = rec?.recommendations ?? [];
@@ -92,14 +102,15 @@ export default function ResultView({
   const [saving, setSaving] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [unlocked, setUnlocked] = useState(false);
+  const [unlocked, setUnlocked] = useState(initialUnlocked);
   const dominant = saju.ohaeng.dominant;
   const isMissing = saju.ohaeng.missing.length > 0;
   // 비어 있는 오행이 있으면 그걸 전부, 골고루면 가장 강한 오행의 상생 1개 (예: 금 → 수)
   const targets = fillTargets(saju.ohaeng);
 
   async function renderCard(): Promise<string> {
-    return toPng(cardRef.current!, { pixelRatio: 2, cacheBust: true });
+    // 360×640 부적을 3배로 → 1080×1920 (인스타 스토리 비율)
+    return toPng(cardRef.current!, { pixelRatio: 3, cacheBust: true, width: 360, height: 640, style: { transform: "none" } });
   }
 
   async function saveImage() {
@@ -107,7 +118,7 @@ export default function ResultView({
     setSaving(true);
     try {
       const link = document.createElement("a");
-      link.download = `운동팔자_${rec.typeName}.png`;
+      link.download = `운동팔자_행운부적_${rec.typeName}.png`;
       link.href = await renderCard();
       link.click();
     } catch {
@@ -127,6 +138,11 @@ export default function ResultView({
     setSharing(true);
     try {
       if (navigator.share) {
+        if (locked) {
+          // 잠금 상태에선 부적 이미지 없이 링크만 공유
+          await navigator.share({ text, url: siteUrl() });
+          return;
+        }
         try {
           const blob = await (await fetch(await renderCard())).blob();
           const file = new File([blob], "unwoonpalja.png", { type: "image/png" });
@@ -171,11 +187,15 @@ export default function ResultView({
   // 페르소나 카드 정보
   const day = saju.pillars.day;
   const ilju = `${day.gan}${day.jiji}`;
-  const personaNo = iljuNumber(ilju);
   const ganO = day.ganOhaeng as Ohaeng;
   const jiO = day.jijiOhaeng as Ohaeng;
   const [ganH = "", jiH = ""] = Array.from(day.ganjiHanja);
-  const whyText = `${day.gan}${ganO}(${ganH})의 ${OHAENG_WORD[ganO]} 기운 + ${day.jiji}${jiO}(${jiH})의 ${OHAENG_WORD[jiO]} 기운`;
+  const who = nickname.trim() || "나";
+  const iljuHanja = `${ganH}${jiH}`;
+  const elLabel = (o: Ohaeng) => `${o}(${OHAENG_META[o].hanja}) ${OHAENG_WORD[o]}`;
+  // 타고난 기운 = 일간 + 일지 오행 (같으면 하나만)
+  const bornEls: Ohaeng[] = ganO === jiO ? [ganO] : [ganO, jiO];
+  const fillEl = targets[0];
 
   // 카운트다운 순서: 3위 → 2위 → 1위 (AI 응답은 1위부터 오므로 뒤집어서 표시)
   const countdown = recos.map((r, i) => ({ ...r, rank: i + 1 })).reverse();
@@ -183,95 +203,147 @@ export default function ResultView({
   const locked = RESULT_GATE_ON && !unlocked;
 
   /**
-   * 잠금 해제. TODO: 오붓 카카오 로그인 연동 후 로그인 성공 시점에 호출.
-   * 지금은 버튼을 누르면 바로 풀리는 임시 동작입니다.
+   * 잠금 해제 = 오붓 카카오 로그인으로 보냄.
+   * 로그인을 마치면 obud 가 ?unlocked=1 마커를 달아 이 페이지로 돌려보내고,
+   * page.tsx 가 저장해 둔 결과를 복원하면서 initialUnlocked=true 로 다시 렌더한다.
+   * (결과 상태는 ephemeral 이라 리다이렉트 전에 sessionStorage 에 저장됨 — page.tsx 참고)
    */
   function unlock() {
-    setUnlocked(true);
+    if (!OBUD_LOGIN_ON) {
+      // 오붓 로그인 연동 전: 바로 잠금 해제하고 1위 카드로 스크롤
+      setUnlocked(true);
+      requestAnimationFrame(() =>
+        document.querySelector(".reco-r1")?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      );
+      return;
+    }
+    const obudUrl = process.env.NEXT_PUBLIC_OBUD_URL || "https://www.obud.co";
+    const returnUrl = `${window.location.origin}/?unlocked=1`;
+    window.location.href = `${obudUrl}/login?redirectUrl=${encodeURIComponent(returnUrl)}`;
   }
 
   return (
-    <div>
+    <div className="ny-result">
       {recError && (
         <div className="notice" style={{ marginBottom: 16 }}>
           해석을 불러오지 못했어요: {recError}
         </div>
       )}
 
-      {/* ===== 1. 인트로 — 페르소나 카드 ===== */}
-      <div className="persona">
-        <div className="persona-top">
-          <b className="persona-brand">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/obud-logo.png" alt="" width={22} height={22} />
-            <span className="persona-wordmark">obud</span>
-            <span className="persona-brand-sub">· 운동팔자</span>
-          </b>
-          <span>PERSONA NO.{String(personaNo).padStart(2, "0")}</span>
-        </div>
-        <div className="persona-tag">
-          <i style={{ background: OHAENG_DOT[ganO] }} />
-          {ilju}일주
-          {recos[0] && (locked ? <span className="persona-tag-lock"> · 🔒 ???</span> : ` · ${recos[0].name}`)}
-        </div>
-        {rec ? (
-          <>
-            <p className="persona-title">{rec.typeName}</p>
-            <p className="persona-sub">{rec.oneLiner}</p>
-          </>
-        ) : (
-          !recError && (
-            <div style={{ marginTop: 12 }}>
-              <Skeleton lines={2} />
-            </div>
-          )
-        )}
-        {rec?.character && (
-          <div className="persona-art pedestal">
-            {/* 인트로는 기본 포즈 — 1위 운동 장면은 TOP3 의 1위 카드에서 공개 */}
-            <Character name={rec.character} size={240} />
-            {locked && (
-              <button
-                type="button"
-                className="persona-bubble"
-                onClick={() =>
-                  document.getElementById("gate")?.scrollIntoView({ behavior: "smooth", block: "center" })
-                }
-              >
-                나는 어떤 운동이 잘 맞을까?
-                <br />
-                <b>두근두근…</b>
-              </button>
-            )}
-          </div>
-        )}
-        <div className="persona-why">
-          <span className="num" style={{ color: "#9cc0ec" }}>Why?</span>
-          {whyText}
-        </div>
+      <div className="ny-result-top">
+        <Brand />
       </div>
 
-      <div className="card intro-card">
+      {/* ===== 1. 인트로 — 한지 행운부적 카드 ===== */}
+      <HangingPollock style={{ top: 56, right: -14, zIndex: 2 }} />
+      <div className="ny-talisman ny-result-talisman">
+        <div className="ny-hanji">
+          <div className="ny-hanji-in">
+            <span className="ny-ilju-chip">
+              {who}의 일주 · {ilju}({iljuHanja})
+            </span>
+            {rec?.character ? (
+              <div className="persona-art ny-persona-art">
+                <Character name={rec.character} size={170} />
+                {locked && (
+                  <button
+                    type="button"
+                    className="persona-bubble"
+                    onClick={() =>
+                      document.getElementById("gate")?.scrollIntoView({ behavior: "smooth", block: "center" })
+                    }
+                  >
+                    나는 어떤 운동이 잘 맞을까?
+                    <br />
+                    <b>두근두근…</b>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div style={{ height: 170, display: "grid", placeItems: "center" }}>
+                <Clover size={90} className="cl-spin" />
+              </div>
+            )}
+            {rec ? (
+              <>
+                <h1 className="ny-type-name">{rec.typeName}</h1>
+                <p className="ny-hook">{rec.oneLiner}</p>
+              </>
+            ) : (
+              !recError && (
+                <div style={{ width: "100%" }}>
+                  <Skeleton lines={2} />
+                </div>
+              )
+            )}
+            <div className="ny-el-row">
+              {bornEls.map((o, i) => (
+                <span key={o} style={{ display: "contents" }}>
+                  {i > 0 && <span className="ny-el-plus">+</span>}
+                  <span className={`ny-el ny-el-${o}`}>{elLabel(o)} 기운</span>
+                </span>
+              ))}
+            </div>
+            <ObudSeal className="ny-seal-end" />
+          </div>
+        </div>
+        <Ribbon style={{ top: -38 }} />
+      </div>
+
+      {/* ===== 부족한 기운 (오행) — 인트로 바로 아래, 잠금 없이 공개 ===== */}
+      <section className="sec">
+        <SecHead
+          num="04"
+          label={`${isMissing ? "부족한 기운" : "채우면 좋은 기운"} · ${targets.map((o) => `${o}(${OHAENG_META[o].hanja})`).join(" · ")}`}
+        />
+          <div className="card" style={{ margin: 0 }}>
+            <p style={{ marginTop: 0 }}>
+              {isMissing ? (
+                <>
+                  {targets.map((o) => `${o}(${OHAENG_META[o].hanja})`).join(" · ")} 기운이
+                  비어 있어요.
+                </>
+              ) : (
+                <>
+                  {dominant}({OHAENG_META[dominant].hanja}) 기운이 가장 강해요.{" "}
+                  <strong>
+                    {targets[0]}({OHAENG_META[targets[0]].hanja})
+                  </strong>{" "}
+                  기운을 채워 흘려보내면 균형이 잡혀요.
+                </>
+              )}
+            </p>
+            <OhaengBars counts={saju.ohaeng.counts} total={saju.ohaeng.total} />
+            <ul style={{ margin: "12px 0 0", paddingLeft: 18 }} className="muted">
+              {targets.map((o) => (
+                <li key={o} style={{ marginBottom: 4 }}>
+                  {o}: {OHAENG_FILL_HINT[o]} 운동으로 채워보세요
+                </li>
+              ))}
+            </ul>
+          </div>
+      </section>
+
+      <div className="ny-teaser">
+        <h2>지금부터 알려줄게요</h2>
+        {rec ? <p>{rec.intro}</p> : !recError && <div style={{ width: "100%", marginTop: 10 }}><Skeleton lines={3} /></div>}
+      </div>
+
+      {/* ===== 나의 운동 성향 ===== */}
+      <section className="sec">
+        <SecHead num="02" label="나의 운동 성향" locked={locked} />
         {rec ? (
-          <p style={{ margin: 0, lineHeight: 1.75 }}>{rec.intro}</p>
+          <Locked locked={locked} placeholder="시작 버튼을 누르기까지 오래 걸리는 타입이에요. 대신 루틴이 되면…">
+            <p className="sec-quote">{rec.tendency}</p>
+          </Locked>
         ) : (
           !recError && <Skeleton lines={3} />
         )}
-        <p className="muted" style={{ fontSize: 12, letterSpacing: "0.14em", margin: "14px 0 0" }}>
-          지금부터 알려줄게요
-        </p>
-        <ol className="intro-agenda">
-          <li>나랑 잘 맞는 운동 TOP 3</li>
-          <li>나의 운동 성향</li>
-          <li>꾸준히 하는 팁</li>
-          <li>내게 부족한 기운</li>
-          <li>오붓 맞춤 스튜디오</li>
-        </ol>
-      </div>
+      </section>
 
-      {/* ===== 2. 잘 맞는 운동 TOP 3 (3위 → 1위 카운트다운, 2·1위 잠금) ===== */}
+      {/* ===== 잘 맞는 운동 TOP3 (3위 → 1위 카운트다운, 2·1위 잠금) ===== */}
       <section className="sec">
-        <SecHead num="01" label="나랑 잘 맞는 운동 TOP 3" />
+        <SecHead num="01" label="잘 맞는 운동 TOP3" />
         {rec ? (
           <div className="gate-wrap">
             {countdown.map((r) => {
@@ -289,6 +361,26 @@ export default function ResultView({
                     <div className="reco-name">{r.name}</div>
                     <div className="reco-reason">{r.reason}</div>
                     <div className="reco-rarity">60일주 중 {exerciseRarity(r.name)}%만 받는 1위</div>
+                  </div>
+                );
+              }
+              if (hidden) {
+                return (
+                  <div className={`reco reco-r${r.rank} reco-locked ny-reco-locked`} key={r.name}>
+                    <span className="ny-rank-badge">{r.rank}위</span>
+                    <div style={{ flex: 1, minWidth: 0 }} aria-hidden>
+                      {r.rank === 1 && (
+                        <div className="ny-locked-rarity">60일주 중 {exerciseRarity(r.name)}%만 받는 1위</div>
+                      )}
+                      <div className="ny-dots-mask">● ● ● ●</div>
+                    </div>
+                    <span className="ny-lock-label">
+                      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+                        <path d="M8 10 V7 a4 4 0 0 1 8 0 V10" fill="none" stroke="currentColor" strokeWidth="2" />
+                      </svg>
+                      {LOCK_LABEL}
+                    </span>
                   </div>
                 );
               }
@@ -324,10 +416,10 @@ export default function ResultView({
               <div className="gate-card" id="gate">
                 <p className="gate-title">더 보고 싶다면?</p>
                 <p className="gate-sub">
-                  카카오 로그인 시 2위·1위, 운동 성향, 꾸준히 하는 팁, 부족한 기운, 맞춤 스튜디오까지 전부 열려요.
+                  {OBUD_LOGIN_ON ? "카카오 로그인 시 " : ""}2위·1위, 운동 성향, 꾸준히 하는 팁, 부족한 기운, 맞춤 스튜디오까지 전부 열려요.
                 </p>
                 <button type="button" className="btn btn-kakao" onClick={unlock}>
-                  카카오로 3초 만에 1위 보기
+                  {OBUD_LOGIN_ON ? "카카오로 3초 만에 1위 보기" : "두근두근 1위 보기"}
                 </button>
               </div>
             )}
@@ -345,21 +437,9 @@ export default function ResultView({
         )}
       </section>
 
-      {/* ===== 3. 나의 운동 성향 ===== */}
+      {/* ===== 27년 운동 개운법 (꾸준히 하는 팁) ===== */}
       <section className="sec">
-        <SecHead num="02" label="나의 운동 성향" locked={locked} />
-        {rec ? (
-          <Locked locked={locked} placeholder="시작 버튼을 누르기까지 오래 걸리는 타입이에요. 대신 루틴이 되면…">
-            <p className="sec-quote">{rec.tendency}</p>
-          </Locked>
-        ) : (
-          !recError && <Skeleton lines={3} />
-        )}
-      </section>
-
-      {/* ===== 4. 꾸준히 하는 팁 ===== */}
-      <section className="sec">
-        <SecHead num="03" label="꾸준히 하는 팁" locked={locked} />
+        <SecHead num="03" label="27년 운동 개운법" locked={locked} />
         {rec ? (
           <Locked locked={locked} placeholder="처음 2주는 같은 요일, 같은 시간에만. 그리고…">
             <ul className="tip-list">
@@ -373,44 +453,11 @@ export default function ResultView({
         )}
       </section>
 
-      {/* ===== 5. 채우면 좋은 기운 (오행) ===== */}
-      <section className="sec">
-        <SecHead num="04" label="채우면 좋은 기운" locked={locked} />
-        <Locked locked={locked} placeholder="내 사주에 채우면 좋은 기운과, 그걸 채우는 운동이에요.">
-          <div className="card" style={{ margin: 0 }}>
-            <p style={{ marginTop: 0 }}>
-              {isMissing ? (
-                <>
-                  {targets.map((o) => `${o}(${OHAENG_META[o].hanja})`).join(" · ")} 기운이
-                  비어 있어요.
-                </>
-              ) : (
-                <>
-                  {dominant}({OHAENG_META[dominant].hanja}) 기운이 가장 강해요.{" "}
-                  <strong>
-                    {targets[0]}({OHAENG_META[targets[0]].hanja})
-                  </strong>{" "}
-                  기운을 채워 흘려보내면 균형이 잡혀요.
-                </>
-              )}
-            </p>
-            <OhaengBars counts={saju.ohaeng.counts} total={saju.ohaeng.total} />
-            <ul style={{ margin: "12px 0 0", paddingLeft: 18 }} className="muted">
-              {targets.map((o) => (
-                <li key={o} style={{ marginBottom: 4 }}>
-                  {o}: {OHAENG_FILL_HINT[o]} 운동으로 채워보세요
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Locked>
-      </section>
-
-      {/* ===== 6. 오붓 맞춤 스튜디오 ===== */}
+      {/* ===== 어디서 시작하지? (오붓 맞춤 스튜디오) ===== */}
       {rec &&
         (locked ? (
           <section className="sec">
-            <SecHead num="05" label="오붓 맞춤 스튜디오" locked />
+            <SecHead num="05" label="어디서 시작하지?" locked />
             <Locked locked placeholder="내 동네에서 부족한 기운을 채울 수 있는 스튜디오예요.">
               {null}
             </Locked>
@@ -419,71 +466,98 @@ export default function ResultView({
           <PlaceCTA recommendations={recos} fill={targets} />
         ))}
 
-      {/* ===== 공유 카드 + 액션 (잠금 해제 후 — 1위 운동이 들어가므로) ===== */}
-      {!locked && (
-        <>
-          <div ref={cardRef} className="persona share-persona">
-            <div className="persona-top">
-              <b className="persona-brand">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/obud-logo.png" alt="" width={22} height={22} />
-            <span className="persona-wordmark">obud</span>
-            <span className="persona-brand-sub">· 운동팔자</span>
-          </b>
-              <span>PERSONA NO.{String(personaNo).padStart(2, "0")}</span>
-            </div>
-            <div className="persona-tag">
-              <i style={{ background: OHAENG_DOT[ganO] }} />
-              {ilju}일주{recos[0] ? ` · ${recos[0].name}` : ""}
-            </div>
-            {rec && (
-              <>
-                <p className="persona-title">{rec.typeName}</p>
-                <p className="persona-sub">{rec.oneLiner}</p>
-              </>
+      {/* ===== 행운부적 저장 (05 · 360×640 → 1080×1920) =====
+          잠금 전엔 미리보기를 블러 처리하고 저장 대신 로그인 버튼. 로그인 후엔 1위가 '나랑 맞는 운동' */}
+      {rec && (
+        <section className="ny-save">
+          <h3>나만의 운동 행운부적 받기</h3>
+          <p>
+            행운부적으로 저장해서 SNS에 자랑하고,
+            <br />
+            친구는 무슨 동물이 나오는지 공유해 보세요.
+          </p>
+          <div className={`ny-save-preview-wrap${locked ? " is-locked" : ""}`} aria-hidden>
+            {locked && (
+              <span className="ny-save-lock">
+                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+                  <path d="M8 10 V7 a4 4 0 0 1 8 0 V10" fill="none" stroke="currentColor" strokeWidth="2" />
+                </svg>
+                {LOCK_LABEL}
+              </span>
             )}
-            {rec?.character && (
-              <div className="persona-art pedestal">
-                <Character
-                  name={rec.character}
-                  exercise={recos[0]?.name}
-                  size={240}
-                  animated={false}
-                />
+            <div className="ny-save-scale">
+              <div ref={cardRef} className="ny-capture">
+                <Ribbon width={84} style={{ top: 2 }} />
+                <HangingPollock width={80} height={182} style={{ top: 0, right: 18 }} />
+                <div className="ny-capture-frame">
+                  <span className="ny-cap-to">2027 정미년 · {who}에게</span>
+                  <h2 className="ny-cap-title">운동 행운부적</h2>
+                  <div className="ny-cap-div">
+                    <i />
+                    <Clover size={16} color="#3E8A4C" />
+                    <i />
+                  </div>
+                  <div className="ny-cap-art">
+                    <Clover size={132} color="#E4F2DC" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {rec.character && <img src={characterSrc(rec.character, undefined, false) ?? ""} alt="" />}
+                  </div>
+                  <p className="ny-cap-name">{rec.typeName}</p>
+                  <span className="ny-cap-chip">
+                    {ilju}({iljuHanja}) 일주
+                  </span>
+                  <dl className="ny-cap-table">
+                    <div>
+                      <dt>타고난 기운</dt>
+                      <dd>{bornEls.map(elLabel).join(" + ")}</dd>
+                    </div>
+                    <div>
+                      <dt>채우면 좋은 기운</dt>
+                      <dd className={`ny-cap-fill ny-tx-${fillEl}`}>{elLabel(fillEl)}</dd>
+                    </div>
+                    <div>
+                      <dt>나랑 맞는 운동</dt>
+                      <dd>{locked ? "???" : (recos[0]?.name ?? "-")}</dd>
+                    </div>
+                  </dl>
+                  <p className="ny-cap-msg">
+                    {rec.oneLiner}
+                    <br />
+                    2027년엔 {OHAENG_WORD[fillEl]} 기운을 채워 균형을 잡아보세요.
+                  </p>
+                  <div className="ny-cap-foot">
+                    <div>
+                      <b>obud · 운동팔자</b>
+                      <span>나는 무슨 동물일까?</span>
+                    </div>
+                    <ObudSeal size={48} fontSize={15} />
+                  </div>
+                </div>
               </div>
-            )}
-            <div className="persona-why">
-              <span className="num" style={{ color: "#9cc0ec" }}>Why?</span>
-              {whyText}
-            </div>
-            <p className="muted" style={{ textAlign: "center", fontSize: 11, letterSpacing: "0.2em", margin: "12px 0 0" }}>
-              나는 무슨 동물일까? · 운동팔자
-            </p>
-          </div>
-
-          <div className="stack" style={{ marginTop: 16 }}>
-            <button
-              className="btn btn-primary"
-              onClick={saveImage}
-              disabled={saving || !rec}
-            >
-              {saving ? "이미지 만드는 중…" : "결과 이미지 저장하기"}
-            </button>
-            <button
-              className="btn btn-ghost"
-              onClick={share}
-              disabled={!rec || sharing}
-            >
-              {copied ? "링크를 복사했어요 ✓" : "친구에게 공유하기"}
-            </button>
-            <div className="share-row">
-              <button className="link-btn" onClick={copyLink} disabled={!rec}>
-                링크 복사
-              </button>
             </div>
           </div>
-
-        </>
+          {locked ? (
+            <button type="button" className={`btn ${OBUD_LOGIN_ON ? "btn-kakao" : "btn-primary"}`} onClick={unlock}>
+              {OBUD_LOGIN_ON ? "카카오 로그인하고 행운부적 받기" : "결과 전부 열고 행운부적 받기"}
+            </button>
+          ) : (
+            <button className="btn btn-primary" onClick={saveImage} disabled={saving}>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ marginRight: 8, verticalAlign: -3 }}>
+                <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {saving ? "부적 만드는 중…" : "행운부적 이미지 저장하기"}
+            </button>
+          )}
+          <div className="ny-share-row">
+            <button className="btn btn-ghost" onClick={share} disabled={sharing}>
+              {copied ? "링크 복사됨 ✓" : "친구에게 공유하기"}
+            </button>
+            <button className="btn btn-ghost" onClick={copyLink}>
+              링크 복사
+            </button>
+          </div>
+        </section>
       )}
 
       <p className="disclaimer">

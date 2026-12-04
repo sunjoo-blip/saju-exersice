@@ -29,8 +29,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f6f3" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e120f" },
+    { media: "(prefers-color-scheme: light)", color: "#EEF5E3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F1611" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -48,7 +48,7 @@ export default function RootLayout({
         {/* 저장된 테마를 첫 그리기 전에 적용해 깜빡임 방지 (ThemeToggle 참고) */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",t==="dark"?"#0e120f":"#f4f6f3")})}}catch(e){}`,
+            __html: `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",t==="dark"?"#0F1611":"#EEF5E3")})}}catch(e){}`,
           }}
         />
       </head>

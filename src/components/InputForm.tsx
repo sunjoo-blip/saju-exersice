@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { sajuInputSchema } from "@/lib/saju/validate";
 import type { SajuInput } from "@/lib/saju/types";
-import Brand from "./Brand";
 import Character from "./Character";
 
 interface Props {
@@ -84,109 +83,133 @@ export default function InputForm({ onSubmit, onBack, blockedMessage }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="input-form">
-      <Brand right={<span className="pill">STEP 1 / 1</span>} />
-      <div className="form-hero">
-        <Character name="다람쥐" size={120} />
-        <h1 className="display">너의 사주를 알려줘</h1>
+    <form onSubmit={handleSubmit} className="input-form" noValidate>
+      <div className="ny-topbar">
+        <button type="button" className="ny-back" onClick={onBack}>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          뒤로
+        </button>
+        <span className="ny-topbar-brand">obud · 운동팔자</span>
       </div>
-      <p className="sub">
-        태어난 날짜와 시간으로 운동 팔자를 봐 드릴게요.
-        <br />
-        <strong>입력한 정보는 결과 생성에만 쓰이고 따로 저장하지 않아요.</strong>
-      </p>
 
-      <div className="card">
-        <div className="field">
-          <label>닉네임 (선택)</label>
-          <input
-            className="input"
-            placeholder="결과 카드에 불러줄 이름"
-            value={nickname}
-            onChange={(e) => setNickname(e.target.value)}
-            maxLength={20}
-          />
+      <div className="ny-input-hero">
+        <div>
+          <h1 className="display">
+            너의 사주를
+            <br />
+            알려줘
+          </h1>
+          <p className="sub">
+            태어난 날짜와 시간으로
+            <br />
+            운동 팔자를 봐 드릴게요.
+          </p>
         </div>
+        <Character name="다람쥐" size={104} />
+      </div>
 
-        <div className="field">
-          <label>양력 / 음력</label>
-          <div className="segmented">
-            <button
-              type="button"
-              className={`seg ${calendar === "solar" ? "active" : ""}`}
-              onClick={() => setCalendar("solar")}
-              aria-pressed={calendar === "solar"}
-            >
-              양력
-            </button>
-            <button
-              type="button"
-              className={`seg ${calendar === "lunar" ? "active" : ""}`}
-              onClick={() => setCalendar("lunar")}
-              aria-pressed={calendar === "lunar"}
-            >
-              음력
-            </button>
+      <div className="ny-hanji ny-form-talisman">
+        <div className="ny-hanji-in">
+          <div className="field" style={{ marginTop: 0 }}>
+            <label>
+              닉네임 <small>(선택)</small>
+            </label>
+            <input
+              className="input"
+              placeholder="결과 카드에 불러줄 이름"
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              maxLength={20}
+            />
           </div>
-          {calendar === "lunar" && (
+
+          <div className="field">
+            <label>양력 / 음력</label>
+            <div className="ny-cal-row">
+              <div className="segmented">
+                <button
+                  type="button"
+                  className={`seg ${calendar === "solar" ? "active" : ""}`}
+                  onClick={() => setCalendar("solar")}
+                  aria-pressed={calendar === "solar"}
+                >
+                  양력
+                </button>
+                <button
+                  type="button"
+                  className={`seg ${calendar === "lunar" ? "active" : ""}`}
+                  onClick={() => setCalendar("lunar")}
+                  aria-pressed={calendar === "lunar"}
+                >
+                  음력
+                </button>
+              </div>
+              <label className="checkbox" style={{ opacity: calendar === "lunar" ? 1 : 0.55 }}>
+                <input
+                  type="checkbox"
+                  checked={isLeapMonth}
+                  disabled={calendar !== "lunar"}
+                  onChange={(e) => setIsLeapMonth(e.target.checked)}
+                />
+                윤달이에요
+              </label>
+            </div>
+          </div>
+
+          <div className="field">
+            <label>생년월일</label>
+            <input
+              className="input"
+              inputMode="numeric"
+              placeholder="yyyy/mm/dd (예: 1992/03/11)"
+              value={birthDate}
+              maxLength={10}
+              onChange={(e) => setBirthDate(formatDate(e.target.value))}
+            />
+          </div>
+
+          <div className="field">
+            <label>출생 시간</label>
+            <input
+              className="input"
+              inputMode="numeric"
+              placeholder="hh:mm (예: 10:31)"
+              value={birthTime}
+              disabled={hourUnknown}
+              maxLength={5}
+              onChange={(e) => setBirthTime(formatTime(e.target.value))}
+            />
             <label className="checkbox" style={{ marginTop: 10 }}>
               <input
                 type="checkbox"
-                checked={isLeapMonth}
-                onChange={(e) => setIsLeapMonth(e.target.checked)}
+                checked={hourUnknown}
+                onChange={(e) => setHourUnknown(e.target.checked)}
               />
-              윤달이에요
+              출생 시간을 몰라요 (시주 제외하고 분석)
             </label>
-          )}
-        </div>
+            {hourUnknown && (
+              <p className="muted" style={{ fontSize: 13, marginTop: 6 }}>
+                시주(時柱)를 제외하고 분석해요. 조금 더 간략한 결과가 나올 수 있어요.
+              </p>
+            )}
+          </div>
 
-        <div className="field">
-          <label>생년월일</label>
-          <input
-            className="input"
-            inputMode="numeric"
-            placeholder="yyyy/mm/dd (예: 1992/03/11)"
-            value={birthDate}
-            maxLength={10}
-            onChange={(e) => setBirthDate(formatDate(e.target.value))}
-          />
-        </div>
+          {error && <p className="error-text">{error}</p>}
 
-        <div className="field">
-          <label>출생 시간</label>
-          <input
-            className="input"
-            inputMode="numeric"
-            placeholder="hh:mm (예: 10:31)"
-            value={birthTime}
-            disabled={hourUnknown}
-            maxLength={5}
-            onChange={(e) => setBirthTime(formatTime(e.target.value))}
-          />
-          <label className="checkbox" style={{ marginTop: 10 }}>
-            <input
-              type="checkbox"
-              checked={hourUnknown}
-              onChange={(e) => setHourUnknown(e.target.checked)}
-            />
-            출생 시간을 몰라요 (시주 제외하고 분석)
-          </label>
-          {hourUnknown && (
-            <p className="muted" style={{ fontSize: 13, marginTop: 6 }}>
-              시주(時柱)를 제외하고 분석해요. 조금 더 간략한 결과가 나올 수 있어요.
-            </p>
-          )}
+          <div className="ny-privacy">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none", marginTop: 1 }}>
+              <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+              <path d="M8 10 V7 a4 4 0 0 1 8 0 V10" fill="none" stroke="currentColor" strokeWidth="2" />
+            </svg>
+            입력한 정보는 결과 생성에만 쓰이고 따로 저장하지 않아요.
+          </div>
         </div>
-
-        {error && <p className="error-text">{error}</p>}
       </div>
 
-      <div className="stack">
-        <button
-          type="submit"
-          className="btn btn-primary"
-          disabled={!!blockedMessage}
-        >
+      <div className="stack ny-submit">
+        <button type="submit" className="btn btn-primary" disabled={!!blockedMessage}>
           {blockedMessage ? "오늘의 운동 팔자는 이미 확인했어요" : "내 운동 팔자 보기"}
         </button>
         {blockedMessage && (
@@ -194,10 +217,8 @@ export default function InputForm({ onSubmit, onBack, blockedMessage }: Props) {
             {blockedMessage}
           </p>
         )}
-        <button type="button" className="btn btn-ghost" onClick={onBack}>
-          뒤로
-        </button>
       </div>
+      <p className="disclaimer">명리학 기반 엔터테인먼트 콘텐츠이며 과학적 진단이 아닙니다.</p>
     </form>
   );
 }

@@ -1711,3 +1711,477 @@ html { background: var(--cream); }
 }
 .theme-toggle:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
 .theme-toggle:focus-visible { outline: 3px solid var(--obud-green-hi); outline-offset: 2px; }
+/* =====================================================================
+   2027 신년 에디션 (handoff: 한지 행운부적 · 네잎클로버 · 액막이 명태)
+   - 토큰은 handoff/styles/tokens.css 그대로. 라이트 기본, 다크는
+     시스템 다크(사용자가 라이트 고정 안 함) 또는 [data-theme="dark"].
+   - 위쪽(토이/오붓 그린) 규칙이 쓰던 변수는 아래 브리지에서 새 토큰으로 연결.
+   - 부적(한지) 카드는 다크에서도 밝게 유지.
+   ===================================================================== */
+:root {
+  --bg: #EEF5E3;
+  --text: #1F3A24;
+  --text-sub: #3F5A45;
+  --text-muted: #5A6E5E;
+  --text-faint: #4F6354;
+  --card: #FFFFFF;
+  --card-border: #CFE0C4;
+  --card-shadow-solid: #CFE0C4;
+  --chip-bg: #EAF2E2;
+  --input-bg: #FFFFFF;
+  --input-border: #D9E4D2;
+  --track: #EEF3EA;
+  --soft-box: #F3F7EF;
+  --green-700: #1F4D2B;
+  --green-600: #2F7A40;
+  --green-500: #3E8A4C;
+  --green-200: #9CC79F;
+  --link: #2F6B3A;
+  --hanji: #FFFDF2;
+  --hanji-text: #1E3A20;
+  --hanji-sub: #3B5A3E;
+  --hanji-border: #3E8A4C;
+  --clover-pale: #E4F2DC;
+  --seal-red: #C8402F;
+  --ribbon-fill: #F7E3A6;
+  --rank-gold: #C9952A;
+  --rank-gold-bg: #FFF6E0;
+  --rank-gold-border: #F0D58C;
+  --rank-gold-text: #8A5E0E;
+  --rank-2: #9CB7A0;
+  --kakao: #FEE500;
+  --kakao-text: #191919;
+  --wood: #3E8A4C; --fire: #D8573F; --earth: #C9952A; --metal: #8E9AA0; --water: #3A7BB0;
+  --water-box-bg: #E6F0F8; --water-box-title: #1D4F78; --water-box-text: #2D4A60;
+  --pollock-body: #E7D3A1; --pollock-line: #8C7444; --pollock-thread: #B8AE95;
+  --radius-card: 22px;
+  --radius-btn: 18px;
+  --radius-input: 14px;
+  --btn-height: 56px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1611;
+    --text: #EEF2EC;
+    --text-sub: #B8C4BB;
+    --text-muted: #93A397;
+    --text-faint: #8D9A90;
+    --card: #172019;
+    --card-border: #2C3D30;
+    --card-shadow-solid: #2A3D2E;
+    --chip-bg: #1E2C21;
+    --input-bg: #0E140F;
+    --input-border: #33473A;
+    --track: #1E2A22;
+    --soft-box: #1E2A22;
+    --green-700: #2F7A40;
+    --link: #9FD9A8;
+    --rank-gold-bg: #2E2614;
+    --rank-gold-border: #6B5520;
+    --rank-gold-text: #F0CD7A;
+    --rank-2: #4F6B55;
+    --water-box-bg: #15263A; --water-box-title: #9CC9EE; --water-box-text: #B7D3E8;
+    --pollock-thread: #F4F1E8;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1611;
+  --text: #EEF2EC;
+  --text-sub: #B8C4BB;
+  --text-muted: #93A397;
+  --text-faint: #8D9A90;
+  --card: #172019;
+  --card-border: #2C3D30;
+  --card-shadow-solid: #2A3D2E;
+  --chip-bg: #1E2C21;
+  --input-bg: #0E140F;
+  --input-border: #33473A;
+  --track: #1E2A22;
+  --soft-box: #1E2A22;
+  --green-700: #2F7A40;
+  --link: #9FD9A8;
+  --rank-gold-bg: #2E2614;
+  --rank-gold-border: #6B5520;
+  --rank-gold-text: #F0CD7A;
+  --rank-2: #4F6B55;
+  --water-box-bg: #15263A; --water-box-title: #9CC9EE; --water-box-text: #B7D3E8;
+  --pollock-thread: #F4F1E8;
+}
+
+/* 예전 변수 → 새 토큰 브리지 (위쪽 다크 블록보다 우선하도록 html 접두) */
+html:root:not([data-theme="__"]) {
+  --cream: var(--bg);
+  --paper: var(--card);
+  --soft: var(--soft-box);
+  --edge: var(--card-shadow-solid);
+  --line: var(--card-border);
+  --ink: var(--text);
+  --ink-dim: var(--text-muted);
+  --gold: var(--text);
+  --gold-soft: var(--text);
+  --coral: var(--green-700);
+  --coral-edge: var(--green-700);
+  --mint: var(--green-600);
+  --peach: var(--chip-bg);
+  --peach-edge: var(--card-border);
+  --mint-soft: var(--track);
+  --sky-soft: var(--soft-box);
+  --pink-soft: var(--chip-bg);
+  --tip-chip: var(--chip-bg);
+  --surface-pop: var(--card);
+  --obud-green: var(--green-700);
+  --obud-green-edge: var(--green-700);
+  --obud-green-hi: var(--link);
+  --ohaeng-mok: var(--wood);
+  --ohaeng-hwa: var(--fire);
+  --ohaeng-to: var(--earth);
+  --ohaeng-geum: var(--metal);
+  --ohaeng-su: var(--water);
+}
+html, body { background: var(--bg); color: var(--text); }
+body { font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif; }
+
+/* ── 애니메이션 (handoff/styles/animations.css) ── */
+@keyframes clspin { to { transform: rotate(360deg); } }
+.cl-spin { animation: clspin 2.4s linear infinite; }
+@keyframes stampin {
+  0%, 60% { opacity: 0; transform: scale(1.6) rotate(8deg); }
+  75%     { opacity: 1; transform: scale(0.95) rotate(8deg); }
+  100%    { opacity: 1; transform: scale(1) rotate(8deg); }
+}
+.stamp-in { animation: stampin 2.4s ease-out infinite; }
+@keyframes walk { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50%      { transform: translateY(-6px) rotate(3deg); }
+}
+.walk { display: flex; gap: 14px; width: max-content; animation: walk 14s linear infinite; }
+.bob  { animation: bob 0.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cl-spin, .stamp-in, .walk, .bob { animation: none; }
+  .stamp-in { opacity: 1; transform: rotate(8deg); }
+}
+
+/* ── 공통 ── */
+html .display,
+html .roster-title,
+html .section-label,
+html .persona-title { color: var(--text); }
+.display { font-family: "Jua", sans-serif; font-weight: 400; }
+html .brand-row .persona-wordmark { color: var(--text); font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: 16px; }
+html .brand-row .persona-brand-sub { font-family: "Noto Sans KR", sans-serif; color: var(--text-sub); font-size: 14px; }
+html .pill { background: var(--card); color: var(--text-sub); border: 1px solid var(--card-border); box-shadow: none; font-weight: 500; }
+html .btn {
+  min-height: var(--btn-height);
+  border-radius: var(--radius-btn);
+  font-family: "Jua", sans-serif;
+  font-size: 19px;
+  box-shadow: none;
+}
+html .btn:active { transform: translateY(1px); box-shadow: none; }
+html .btn-primary { background: var(--green-700); color: #fff; box-shadow: none; }
+html .btn-primary:active { box-shadow: none; }
+html .btn-ghost { background: var(--card); color: var(--text); border: 1.5px solid var(--card-border); box-shadow: none; font-size: 17px; }
+html .btn-kakao { background: var(--kakao); color: var(--kakao-text); box-shadow: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+html .card,
+html .sec {
+  background: var(--card);
+  border: 1.5px solid var(--card-border);
+  border-radius: var(--radius-card);
+  box-shadow: none;
+}
+html .input,
+html .select {
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-input);
+  color: var(--text);
+}
+html .input:focus { border-color: var(--green-600); outline: none; }
+html .seg { border: 0; background: transparent; color: var(--text); border-radius: 12px; }
+html .seg.active { background: var(--green-600); color: #fff; border: 0; }
+.segmented { background: var(--chip-bg); border-radius: 14px; padding: 4px; }
+.disclaimer { color: var(--text-muted); }
+html .theme-toggle { background: var(--card); color: var(--text); box-shadow: 0 0 0 1.5px var(--card-border), 0 6px 16px rgba(0,0,0,.12); }
+
+/* ── 한지 부적 ── */
+.ny-talisman { position: relative; }
+.ny-hanji {
+  background: var(--hanji);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 10px 0 var(--card-shadow-solid);
+  color: var(--hanji-text);
+}
+.ny-hanji-in {
+  border: 3px solid var(--hanji-border);
+  border-radius: 8px;
+  outline: 1.5px solid var(--hanji-border);
+  outline-offset: -9px;
+  position: relative;
+}
+
+/* ── 01 랜딩 ── */
+.ny-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding-top: 14px; }
+.ny-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--green-600); color: #fff; font-size: 12px; font-weight: 700;
+}
+.ny-hero .display { margin: 0; font-size: 31px; line-height: 1.3; }
+.ny-hero .sub { color: var(--text-sub); font-size: 15px; }
+.ny-landing-talisman { margin: 58px 34px 0; }
+.ny-landing-talisman .ny-hanji-in { height: 330px; }
+.ny-stage-clover { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); }
+.ny-stage-main { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); }
+.ny-stage-left { position: absolute; left: 2px; top: 168px; }
+.ny-stage-right { position: absolute; right: 2px; top: 166px; }
+.ny-code-card {
+  margin: 44px 0 0;
+  padding: 22px 20px;
+  background: var(--card);
+  border: 2px solid var(--card-border);
+  border-radius: 24px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.ny-code-card label { font-size: 13px; font-weight: 700; color: var(--text); }
+.ny-code-card .ny-under { margin: 0; font-size: 12px; color: var(--text-muted); text-align: center; }
+html .roster-title { font-family: "Jua", sans-serif; font-weight: 400; font-size: 20px; }
+html .roster-tile { background: var(--card); border: 1.5px solid var(--card-border); box-shadow: none; border-radius: 18px; }
+.roster-grid li { color: var(--text-sub); }
+
+/* ── 02 입력 ── */
+.ny-topbar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.ny-back { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; color: var(--text); font: 500 15px "Noto Sans KR", sans-serif; padding: 10px 6px 10px 0; cursor: pointer; }
+.ny-topbar-brand { font-size: 14px; color: var(--text-sub); }
+.ny-input-hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 12px 0 18px; }
+.ny-input-hero .display { margin: 0 0 8px; font-size: 30px; line-height: 1.3; }
+.ny-input-hero .sub { font-size: 14px; color: var(--text-sub); line-height: 1.55; }
+.ny-form-talisman .ny-hanji-in { padding: 22px 18px 18px; text-align: left; }
+.ny-form-talisman .field label { color: var(--hanji-text); }
+.ny-form-talisman .field label small { color: var(--hanji-sub); font-weight: 400; }
+.ny-form-talisman .input { background: #fff; border-color: #D9E4D2; color: #1F3A24; }
+.ny-form-talisman .input::placeholder { color: #7D8C80; }
+.ny-form-talisman .segmented { background: #EAF2E2; }
+.ny-form-talisman .seg { color: #1F3A24; }
+.ny-form-talisman .seg.active { background: #2F7A40; color: #fff; }
+.ny-form-talisman .checkbox { color: #3B5A3E; }
+.ny-form-talisman .muted { color: #4F6354; }
+.ny-form-talisman .error-text { color: #C8402F; }
+.ny-cal-row { display: flex; align-items: center; gap: 12px; }
+.ny-cal-row .segmented { flex: 1; display: grid; grid-template-columns: 1fr 1fr; }
+.ny-privacy {
+  display: flex; gap: 10px; align-items: flex-start;
+  margin-top: 18px; padding: 12px 14px; border-radius: 12px;
+  background: #EAF2E2; color: #3B5A3E; font-size: 12.5px; line-height: 1.55;
+}
+.ny-submit { margin-top: 28px; }
+
+/* ── 03 로딩 ── */
+.ny-loading { position: relative; min-height: calc(100vh - 84px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; overflow: hidden; margin: 0 -16px; }
+.ny-walk-row { position: absolute; left: 0; right: 0; top: calc(50% - 18px); height: 76px; overflow: hidden; }
+.ny-walk-row .ny-ground { position: absolute; left: 0; right: 0; bottom: 6px; height: 2px; background: var(--card-border); }
+.ny-walk-row img { width: 58px; height: 58px; object-fit: contain; }
+.ny-load-card { position: relative; z-index: 1; width: 220px; height: 280px; }
+.ny-load-card .ny-hanji { position: absolute; inset: 0; padding: 9px; box-shadow: 0 8px 0 var(--card-shadow-solid); border-radius: 12px; }
+.ny-load-card .ny-hanji-in { height: 100%; display: flex; align-items: center; justify-content: center; border-width: 2.5px; border-radius: 7px; outline-offset: -8px; }
+.ny-load-seal {
+  position: absolute; right: -14px; bottom: 36px; width: 52px; height: 52px;
+  border: 3px solid var(--seal-red); border-radius: 6px; background: rgba(255,253,242,.85);
+  color: var(--seal-red); font: 17px/1 "Jua", sans-serif; display: flex; align-items: center; justify-content: center;
+}
+.ny-load-text { position: relative; z-index: 1; text-align: center; }
+.ny-load-text h2 { margin: 0 0 10px; font: 400 24px "Jua", sans-serif; color: var(--text); }
+.ny-load-text p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-sub); }
+.ny-dots { display: flex; gap: 8px; justify-content: center; margin-top: 22px; }
+.ny-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--green-600); opacity: .3; animation: nydot 1.2s infinite; }
+.ny-dots i:nth-child(2) { animation-delay: .2s; }
+.ny-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes nydot { 0%, 100% { opacity: .3; } 40% { opacity: 1; } }
+
+/* ── 04 결과 ── */
+.ny-result-top { display: flex; align-items: center; justify-content: space-between; }
+.ny-home { background: none; border: 0; min-height: 44px; padding: 0 6px; font: 500 13px "Noto Sans KR", sans-serif; color: var(--text-sub); cursor: pointer; }
+.ny-result { position: relative; }
+.ny-result-talisman { margin: 40px 4px 0; }
+.ny-result-talisman .ny-hanji-in {
+  padding: 30px 18px 26px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+}
+.ny-ilju-chip { padding: 5px 12px; border-radius: 999px; background: #EAF2E2; font-size: 13px; font-weight: 700; color: #2F5A37; }
+.ny-type-name { margin: 0; font: 400 27px/1.3 "Jua", sans-serif; color: var(--hanji-text); word-break: keep-all; }
+.ny-hook { margin: 0; font-size: 14px; line-height: 1.6; color: var(--hanji-sub); word-break: keep-all; }
+.ny-el-row { display: flex; gap: 6px; margin-top: 4px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.ny-el { padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+.ny-el-plus { font-size: 13px; color: #5E7A60; }
+.ny-el-목 { background: #DDEFD9; color: #2B6B37; }
+.ny-el-화 { background: #FBE3DC; color: #A8331F; }
+.ny-el-토 { background: #F6EAD0; color: #8A5E0E; }
+.ny-el-금 { background: #E8ECEE; color: #4E5B62; }
+.ny-el-수 { background: #DDEAF6; color: #1D4F78; }
+.ny-seal-end { align-self: flex-end; margin: 4px 2px -6px 0; }
+.ny-teaser { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 40px 4px 0; text-align: center; }
+.ny-teaser span { font-size: 14px; color: var(--text-sub); }
+.ny-teaser h2 { margin: 0; font: 400 22px "Jua", sans-serif; color: var(--text); }
+.ny-teaser p { margin: 10px 0 0; font-size: 14px; line-height: 1.7; color: var(--text-sub); text-align: left; }
+.ny-result .persona-bubble { position: static; margin-top: 6px; }
+
+/* 섹션 카드 */
+html .sec { padding: 22px 18px; margin: 20px 0; }
+html .section-label {
+  font: 400 20px/1.3 "Jua", sans-serif;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 0 14px;
+}
+html .section-label .sec-num { display: none; }
+html .section-label .sec-lock {
+  font: 500 12px "Noto Sans KR", sans-serif;
+  background: var(--chip-bg); color: var(--text-sub);
+  border-radius: 999px; padding: 4px 10px; margin-left: auto;
+}
+html .sec .card { background: var(--soft-box); border: 0; }
+html .sec-quote { background: var(--soft-box); }
+html .tip-list li::before { background: var(--chip-bg); color: var(--text); }
+
+/* TOP3 */
+html .reco { background: var(--soft-box); border: 0; border-radius: 16px; padding: 14px; }
+html .reco-r1 { background: var(--rank-gold-bg); border: 1.5px solid var(--rank-gold-border); }
+html .reco-top { padding: 16px 16px 20px; }
+html .reco-pill { background: var(--rank-gold); color: #fff; font: 400 16px "Jua", sans-serif; border-radius: 12px; padding: 8px 12px; }
+html .reco-rarity { background: var(--card); color: var(--rank-gold-text); }
+html .reco-rank { font: 400 14px "Jua", sans-serif; color: var(--text-muted); }
+html .reco-r3 .reco-rank { color: var(--green-600); }
+html .reco-r2 .reco-rank { color: var(--rank-2); }
+html .reco.reco-locked { border: 0; background: var(--soft-box); }
+html .reco.reco-locked .reco-thumb { background: var(--card); }
+html .reco-r1.reco-locked { background: var(--rank-gold-bg); border: 1.5px solid var(--rank-gold-border); }
+html .reco-r1.reco-locked .reco-rank { color: var(--rank-gold-text); }
+html .reco-name { font-family: "Jua", sans-serif; color: var(--text); }
+html .reco-reason { color: var(--text-muted); }
+
+/* 게이트 */
+html .gate-card { background: var(--green-700); border-radius: 22px; box-shadow: none; padding: 24px 20px; }
+html .gate-title { font: 400 22px "Jua", sans-serif; color: #fff; }
+html .gate-sub { color: #D5E6D7; }
+
+/* 오행 막대 */
+html .ohaeng-track { background: var(--track); }
+
+/* 저장 섹션 */
+.ny-save {
+  margin: 28px 0 0;
+  padding: 26px 18px 22px;
+  border: 2px dashed var(--card-border);
+  border-radius: 24px;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
+}
+.ny-save h3 { margin: 0; font: 400 22px "Jua", sans-serif; color: var(--text); }
+.ny-save > p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text-sub); }
+.ny-save-preview { width: 150px; margin: 6px 0 10px; border-radius: 10px; box-shadow: 0 6px 0 var(--card-shadow-solid); }
+.ny-save .btn { width: 100%; }
+.ny-share-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.ny-share-row .btn { font-size: 16px; }
+
+/* ── 05 저장 이미지 (360×640, pixelRatio 3 → 1080×1920) ── */
+.ny-capture-host { position: fixed; left: -10000px; top: 0; pointer-events: none; }
+.ny-capture {
+  width: 360px; height: 640px; box-sizing: border-box; position: relative; overflow: hidden;
+  background: var(--hanji); color: #1E3A20; padding: 14px;
+  font-family: "Noto Sans KR", sans-serif;
+}
+.ny-capture-frame {
+  position: absolute; inset: 14px;
+  border: 3px solid #3E8A4C; border-radius: 12px;
+  outline: 1.5px solid #3E8A4C; outline-offset: -9px;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 40px 22px 20px;
+}
+.ny-cap-to { font-size: 13px; font-weight: 700; color: #4F6B52; letter-spacing: .02em; }
+.ny-cap-title { margin: 6px 0 4px; font: 400 32px/1.1 "Jua", sans-serif; color: #2F7A40; letter-spacing: .06em; }
+.ny-cap-div { display: flex; align-items: center; gap: 10px; width: 140px; margin: 4px 0 2px; }
+.ny-cap-div i { flex: 1; height: 1.5px; background: #9CC79F; }
+.ny-cap-art { position: relative; width: 170px; height: 150px; margin: 2px 0; }
+.ny-cap-art svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.ny-cap-art img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); width: 150px; height: 150px; object-fit: contain; }
+.ny-cap-name { margin: 4px 0 6px; font: 400 21px/1.3 "Jua", sans-serif; color: #1E3A20; word-break: keep-all; }
+.ny-cap-chip { padding: 4px 12px; border-radius: 999px; background: #EAF2E2; font-size: 12px; font-weight: 700; color: #2F5A37; }
+.ny-cap-table { width: 100%; margin-top: 12px; padding: 8px 10px; border-top: 1.5px dashed #B9CDB0; border-bottom: 1.5px dashed #B9CDB0; }
+.ny-cap-table div { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; line-height: 1.85; }
+.ny-cap-table dt { color: #4F6354; }
+.ny-cap-table dd { margin: 0; font-weight: 700; color: #1E3A20; text-align: right; }
+.ny-cap-table .ny-cap-fill { color: #1D4F78; }
+.ny-cap-msg { margin: 12px 0 0; font-size: 13px; font-weight: 700; line-height: 1.75; color: #1E3A20; word-break: keep-all; }
+.ny-cap-foot { margin-top: auto; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; text-align: left; }
+.ny-cap-foot b { display: block; font-size: 12.5px; color: #1E3A20; }
+.ny-cap-foot span { font-size: 10.5px; color: #4F6354; }
+html .roster-tile { max-width: 62px; }
+html .roster-tile .toy-char { width: 82%; }
+.ny-landing-talisman .toy-char { max-width: none; }
+.ny-input-hero .toy-char { flex: none; margin-top: -6px; }
+.ny-save-preview-wrap { width: 150px; height: 267px; overflow: hidden; border-radius: 10px; margin: 6px 0 10px; box-shadow: 0 6px 0 var(--card-shadow-solid); }
+.ny-save-scale { width: 360px; height: 640px; transform: scale(0.41667); transform-origin: 0 0; }
+html .ny-reco-locked { display: flex; flex-direction: row; align-items: center; gap: 12px; padding: 14px; }
+.ny-rank-badge { width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--rank-2); color: #fff; font: 400 16px "Jua", sans-serif; display: flex; align-items: center; justify-content: center; }
+.reco-r1 .ny-rank-badge { background: var(--rank-gold); }
+.ny-locked-rarity { font-size: 12px; font-weight: 700; color: var(--rank-gold-text); margin-bottom: 2px; }
+.ny-dots-mask { font-size: 15px; font-weight: 700; letter-spacing: 2px; color: var(--text-muted); }
+.ny-lock-label { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: var(--text-muted); white-space: nowrap; }
+.reco-r1 .ny-lock-label { color: var(--rank-gold-text); }
+.ny-hanji { color-scheme: light; }
+.ny-hanji input[type="checkbox"] { accent-color: #2F7A40; }
+html:root .ny-form-talisman .input { background: #fff; border-color: #D9E4D2; color: #1F3A24; }
+html .input-form .ny-input-hero .sub { text-align: left; }
+.ny-load-stage { position: relative; width: 100%; height: 280px; display: flex; justify-content: center; }
+/* 위쪽 다크 블록의 두툼한 검정 그림자 제거 (신년 에디션은 평평한 버튼/카드) */
+html:root:not(#_) .btn-primary,
+html:root:not(#_) .btn-primary:active,
+html:root:not(#_) .btn-ghost,
+html:root:not(#_) .btn-kakao,
+html:root:not(#_) .card,
+html:root:not(#_) .sec,
+html:root:not(#_) .gate-card { box-shadow: none; }
+.shell { overflow-x: clip; }
+.ny-capture .ny-cap-art { width: 150px; height: 128px; }
+.ny-capture .ny-cap-art img { width: 132px; height: 132px; }
+.ny-capture-frame { padding: 44px 20px 18px; }
+.ny-cap-msg { margin-top: 10px; font-size: 12.5px; line-height: 1.7; }
+.ny-cap-foot { padding-top: 8px; }
+.ny-tx-목 { color: #2B6B37 !important; }
+.ny-tx-화 { color: #A8331F !important; }
+.ny-tx-토 { color: #8A5E0E !important; }
+.ny-tx-금 { color: #4E5B62 !important; }
+.ny-tx-수 { color: #1D4F78 !important; }
+.ny-capture svg[style*="translateX"] { z-index: 2; }
+/* 로딩: 캔버스 확정안 — 동물 행렬은 화면 아래쪽, 점 3개는 고정 색 */
+.ny-loading { min-height: calc(100svh - 84px); gap: 34px; padding-bottom: 90px; }
+.ny-loading .ny-walk-row { top: auto !important; bottom: 24px; }
+.ny-load-text h2 { font-size: 26px; margin-bottom: 10px; }
+.ny-load-text p { line-height: 1.6; }
+.ny-loading .ny-dots { margin-top: 0; }
+.ny-loading .ny-dots i:nth-child(2) { background: var(--green-200); }
+.ny-loading .ny-dots i:nth-child(3) { background: var(--card-border); }
+/* 잠금 상태 행운부적 미리보기: 블러 + 자물쇠 라벨 (캡처 대상 노드엔 필터 없음) */
+.ny-save-preview-wrap { position: relative; }
+.ny-save-preview-wrap.is-locked .ny-save-scale { filter: blur(7px); }
+.ny-save-lock {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1;
+  display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+  padding: 7px 12px; border-radius: 999px; background: var(--card); color: var(--text);
+  font-size: 12px; font-weight: 700; box-shadow: 0 2px 10px rgba(0,0,0,.12);
+}
+/* 부적 카드 캐릭터 위 말풍선 (잠금 상태에서 게이트로 스크롤) — 한지 위라 라이트 고정 */
+.ny-persona-art { margin: 0; }
+html .ny-result .ny-persona-art .persona-bubble {
+  position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+  background: #fff; color: #1E3A20; border: 1.5px solid #CFE0C4;
+  box-shadow: 0 3px 0 #CFE0C4; border-radius: 16px; padding: 7px 14px;
+  font: 500 13px/1.45 "Noto Sans KR", sans-serif; cursor: pointer; white-space: nowrap;
+  animation: pz-lockbob 2.4s ease-in-out infinite;
+}
+html .ny-result .ny-persona-art .persona-bubble b { font-weight: 800; color: #2F7A40; }
+html .ny-result .ny-persona-art .persona-bubble::after {
+  background: #fff; border-right: 1.5px solid #CFE0C4; border-bottom: 1.5px solid #CFE0C4;
+}
+.ny-persona-art:has(.persona-bubble) { padding-top: 50px; }
+.ny-persona-art:has(.persona-bubble) .toy-char { margin-top: -14px; }
+@media (prefers-reduced-motion: reduce) { html .ny-result .ny-persona-art .persona-bubble { animation: none; } }
