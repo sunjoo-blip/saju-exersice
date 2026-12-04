@@ -9,8 +9,10 @@ import { EXERCISE_EMOJI, OHAENG_FILL_HINT } from "@/lib/exercise/catalog";
 import { fillTargets } from "@/lib/exercise/pick";
 import OhaengBars from "./OhaengBars";
 import PlaceCTA from "./PlaceCTA";
-import Character, { hasScene } from "./Character";
-import { exerciseRarity, iljuNumber } from "@/lib/saju/iljuTypes";
+import Character, { characterSrc, hasScene } from "./Character";
+import { exerciseRarity } from "@/lib/saju/iljuTypes";
+import Brand from "./Brand";
+import { Clover, HangingPollock, ObudSeal, Ribbon } from "./Ornaments";
 
 /** 공유 링크 — 환경변수가 없으면 현재 접속 도메인 사용 (localhost 링크가 공유되던 문제 방지) */
 function siteUrl(): string {
@@ -43,13 +45,6 @@ function Locked({
 }
 
 const OHAENG_WORD: Record<Ohaeng, string> = { 목: "나무", 화: "불", 토: "흙", 금: "쇠", 수: "물" };
-const OHAENG_DOT: Record<Ohaeng, string> = {
-  목: "#6f9e6a",
-  화: "#d9794a",
-  토: "#c9a24a",
-  금: "#9a9a92",
-  수: "#5f86bf",
-};
 
 /** 섹션 머리: 01 나랑 잘 맞는 운동 TOP 3 */
 function SecHead({ num, label, locked }: { num: string; label: string; locked?: boolean }) {
@@ -82,12 +77,17 @@ export default function ResultView({
   rec,
   recError,
   initialUnlocked = false,
+  nickname = "",
+  onHome,
 }: {
   base: SajuSuccess;
   rec: Recommendation | null;
   recError: string | null;
   /** obud 로그인 후 복귀한 경우 true — 처음부터 잠금이 풀린 상태로 렌더 */
   initialUnlocked?: boolean;
+  /** 입력한 닉네임 (없으면 "나") — 부적 칩/저장 이미지 상단 문구용 */
+  nickname?: string;
+  onHome?: () => void;
 }) {
   const { saju } = base;
   const recos = rec?.recommendations ?? [];
@@ -102,7 +102,8 @@ export default function ResultView({
   const targets = fillTargets(saju.ohaeng);
 
   async function renderCard(): Promise<string> {
-    return toPng(cardRef.current!, { pixelRatio: 2, cacheBust: true });
+    // 360×640 부적을 3배로 → 1080×1920 (인스타 스토리 비율)
+    return toPng(cardRef.current!, { pixelRatio: 3, cacheBust: true, width: 360, height: 640, style: { transform: "none" } });
   }
 
   async function saveImage() {
@@ -110,7 +111,7 @@ export default function ResultView({
     setSaving(true);
     try {
       const link = document.createElement("a");
-      link.download = `운동팔자_${rec.typeName}.png`;
+      link.download = `운동팔자_행운부적_${rec.typeName}.png`;
       link.href = await renderCard();
       link.click();
     } catch {
@@ -174,11 +175,15 @@ export default function ResultView({
   // 페르소나 카드 정보
   const day = saju.pillars.day;
   const ilju = `${day.gan}${day.jiji}`;
-  const personaNo = iljuNumber(ilju);
   const ganO = day.ganOhaeng as Ohaeng;
   const jiO = day.jijiOhaeng as Ohaeng;
   const [ganH = "", jiH = ""] = Array.from(day.ganjiHanja);
-  const whyText = `${day.gan}${ganO}(${ganH})의 ${OHAENG_WORD[ganO]} 기운 + ${day.jiji}${jiO}(${jiH})의 ${OHAENG_WORD[jiO]} 기운`;
+  const who = nickname.trim() || "나";
+  const iljuHanja = `${ganH}${jiH}`;
+  const elLabel = (o: Ohaeng) => `${o}(${OHAENG_META[o].hanja}) ${OHAENG_WORD[o]}`;
+  // 타고난 기운 = 일간 + 일지 오행 (같으면 하나만)
+  const bornEls: Ohaeng[] = ganO === jiO ? [ganO] : [ganO, jiO];
+  const fillEl = targets[0];
 
   // 카운트다운 순서: 3위 → 2위 → 1위 (AI 응답은 1위부터 오므로 뒤집어서 표시)
   const countdown = recos.map((r, i) => ({ ...r, rank: i + 1 })).reverse();
@@ -198,82 +203,67 @@ export default function ResultView({
   }
 
   return (
-    <div>
+    <div className="ny-result">
       {recError && (
         <div className="notice" style={{ marginBottom: 16 }}>
           해석을 불러오지 못했어요: {recError}
         </div>
       )}
 
-      {/* ===== 1. 인트로 — 페르소나 카드 ===== */}
-      <div className="persona">
-        <div className="persona-top">
-          <b className="persona-brand">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/obud-logo.png" alt="" width={22} height={22} />
-            <span className="persona-wordmark">obud</span>
-            <span className="persona-brand-sub">· 운동팔자</span>
-          </b>
-          <span>PERSONA NO.{String(personaNo).padStart(2, "0")}</span>
-        </div>
-        <div className="persona-tag">
-          <i style={{ background: OHAENG_DOT[ganO] }} />
-          {ilju}일주
-          {recos[0] && (locked ? <span className="persona-tag-lock"> · 🔒 ???</span> : ` · ${recos[0].name}`)}
-        </div>
-        {rec ? (
-          <>
-            <p className="persona-title">{rec.typeName}</p>
-            <p className="persona-sub">{rec.oneLiner}</p>
-          </>
-        ) : (
-          !recError && (
-            <div style={{ marginTop: 12 }}>
-              <Skeleton lines={2} />
-            </div>
-          )
+      <div className="ny-result-top">
+        <Brand />
+        {onHome && (
+          <button type="button" className="ny-home" onClick={onHome}>
+            처음으로
+          </button>
         )}
-        {rec?.character && (
-          <div className="persona-art pedestal">
-            {/* 인트로는 기본 포즈 — 1위 운동 장면은 TOP3 의 1위 카드에서 공개 */}
-            <Character name={rec.character} size={240} />
-            {locked && (
-              <button
-                type="button"
-                className="persona-bubble"
-                onClick={() =>
-                  document.getElementById("gate")?.scrollIntoView({ behavior: "smooth", block: "center" })
-                }
-              >
-                나는 어떤 운동이 잘 맞을까?
-                <br />
-                <b>두근두근…</b>
-              </button>
-            )}
-          </div>
-        )}
-        <div className="persona-why">
-          <span className="num" style={{ color: "#9cc0ec" }}>Why?</span>
-          {whyText}
-        </div>
       </div>
 
-      <div className="card intro-card">
-        {rec ? (
-          <p style={{ margin: 0, lineHeight: 1.75 }}>{rec.intro}</p>
-        ) : (
-          !recError && <Skeleton lines={3} />
-        )}
-        <p className="muted" style={{ fontSize: 12, letterSpacing: "0.14em", margin: "14px 0 0" }}>
-          지금부터 알려줄게요
-        </p>
-        <ol className="intro-agenda">
-          <li>나랑 잘 맞는 운동 TOP 3</li>
-          <li>나의 운동 성향</li>
-          <li>꾸준히 하는 팁</li>
-          <li>내게 부족한 기운</li>
-          <li>오붓 맞춤 스튜디오</li>
-        </ol>
+      {/* ===== 1. 인트로 — 한지 행운부적 카드 ===== */}
+      <HangingPollock style={{ top: 56, right: -14, zIndex: 2 }} />
+      <div className="ny-talisman ny-result-talisman">
+        <div className="ny-hanji">
+          <div className="ny-hanji-in">
+            <span className="ny-ilju-chip">
+              {who}의 일주 · {ilju}({iljuHanja})
+            </span>
+            {rec?.character ? (
+              <Character name={rec.character} size={170} />
+            ) : (
+              <div style={{ height: 170, display: "grid", placeItems: "center" }}>
+                <Clover size={90} className="cl-spin" />
+              </div>
+            )}
+            {rec ? (
+              <>
+                <h1 className="ny-type-name">{rec.typeName}</h1>
+                <p className="ny-hook">{rec.oneLiner}</p>
+              </>
+            ) : (
+              !recError && (
+                <div style={{ width: "100%" }}>
+                  <Skeleton lines={2} />
+                </div>
+              )
+            )}
+            <div className="ny-el-row">
+              {bornEls.map((o, i) => (
+                <span key={o} style={{ display: "contents" }}>
+                  {i > 0 && <span className="ny-el-plus">+</span>}
+                  <span className={`ny-el ny-el-${o}`}>{elLabel(o)} 기운</span>
+                </span>
+              ))}
+            </div>
+            <ObudSeal className="ny-seal-end" />
+          </div>
+        </div>
+        <Ribbon style={{ top: -38 }} />
+      </div>
+
+      <div className="ny-teaser">
+        <span>두근두근…</span>
+        <h2>지금부터 알려줄게요</h2>
+        {rec ? <p>{rec.intro}</p> : !recError && <div style={{ width: "100%", marginTop: 10 }}><Skeleton lines={3} /></div>}
       </div>
 
       {/* ===== 2. 잘 맞는 운동 TOP 3 (3위 → 1위 카운트다운, 2·1위 잠금) ===== */}
@@ -296,6 +286,26 @@ export default function ResultView({
                     <div className="reco-name">{r.name}</div>
                     <div className="reco-reason">{r.reason}</div>
                     <div className="reco-rarity">60일주 중 {exerciseRarity(r.name)}%만 받는 1위</div>
+                  </div>
+                );
+              }
+              if (hidden) {
+                return (
+                  <div className={`reco reco-r${r.rank} reco-locked ny-reco-locked`} key={r.name}>
+                    <span className="ny-rank-badge">{r.rank}위</span>
+                    <div style={{ flex: 1, minWidth: 0 }} aria-hidden>
+                      {r.rank === 1 && (
+                        <div className="ny-locked-rarity">60일주 중 {exerciseRarity(r.name)}%만 받는 1위</div>
+                      )}
+                      <div className="ny-dots-mask">● ● ● ●</div>
+                    </div>
+                    <span className="ny-lock-label">
+                      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+                        <path d="M8 10 V7 a4 4 0 0 1 8 0 V10" fill="none" stroke="currentColor" strokeWidth="2" />
+                      </svg>
+                      로그인 후 공개
+                    </span>
                   </div>
                 );
               }
@@ -426,71 +436,83 @@ export default function ResultView({
           <PlaceCTA recommendations={recos} fill={targets} />
         ))}
 
-      {/* ===== 공유 카드 + 액션 (잠금 해제 후 — 1위 운동이 들어가므로) ===== */}
-      {!locked && (
-        <>
-          <div ref={cardRef} className="persona share-persona">
-            <div className="persona-top">
-              <b className="persona-brand">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/obud-logo.png" alt="" width={22} height={22} />
-            <span className="persona-wordmark">obud</span>
-            <span className="persona-brand-sub">· 운동팔자</span>
-          </b>
-              <span>PERSONA NO.{String(personaNo).padStart(2, "0")}</span>
-            </div>
-            <div className="persona-tag">
-              <i style={{ background: OHAENG_DOT[ganO] }} />
-              {ilju}일주{recos[0] ? ` · ${recos[0].name}` : ""}
-            </div>
-            {rec && (
-              <>
-                <p className="persona-title">{rec.typeName}</p>
-                <p className="persona-sub">{rec.oneLiner}</p>
-              </>
-            )}
-            {rec?.character && (
-              <div className="persona-art pedestal">
-                <Character
-                  name={rec.character}
-                  exercise={recos[0]?.name}
-                  size={240}
-                  animated={false}
-                />
+      {/* ===== 행운부적 저장 (05 · 360×640 → 1080×1920) =====
+          잠금 전엔 공개된 3위, 로그인 후엔 1위를 '나랑 맞는 운동'으로 넣음 */}
+      {rec && (
+        <section className="ny-save">
+          <h3>나만의 운동 행운부적 받기</h3>
+          <p>
+            행운부적으로 저장해서 SNS에 자랑하고,
+            <br />
+            친구는 무슨 동물이 나오는지 공유해 보세요.
+          </p>
+          <div className="ny-save-preview-wrap" aria-hidden>
+            <div className="ny-save-scale">
+              <div ref={cardRef} className="ny-capture">
+                <Ribbon width={84} style={{ top: 2 }} />
+                <HangingPollock width={80} height={182} style={{ top: 0, right: 18 }} />
+                <div className="ny-capture-frame">
+                  <span className="ny-cap-to">2027 정미년 · {who}에게</span>
+                  <h2 className="ny-cap-title">운동 행운부적</h2>
+                  <div className="ny-cap-div">
+                    <i />
+                    <Clover size={16} color="#3E8A4C" />
+                    <i />
+                  </div>
+                  <div className="ny-cap-art">
+                    <Clover size={132} color="#E4F2DC" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {rec.character && <img src={characterSrc(rec.character, undefined, false) ?? ""} alt="" />}
+                  </div>
+                  <p className="ny-cap-name">{rec.typeName}</p>
+                  <span className="ny-cap-chip">
+                    {ilju}({iljuHanja}) 일주
+                  </span>
+                  <dl className="ny-cap-table">
+                    <div>
+                      <dt>타고난 기운</dt>
+                      <dd>{bornEls.map(elLabel).join(" + ")}</dd>
+                    </div>
+                    <div>
+                      <dt>채우면 좋은 기운</dt>
+                      <dd className={`ny-cap-fill ny-tx-${fillEl}`}>{elLabel(fillEl)}</dd>
+                    </div>
+                    <div>
+                      <dt>나랑 맞는 운동</dt>
+                      <dd>{(locked ? recos[2] : recos[0])?.name ?? "-"}</dd>
+                    </div>
+                  </dl>
+                  <p className="ny-cap-msg">
+                    {rec.oneLiner}
+                    <br />
+                    2027년엔 {OHAENG_WORD[fillEl]} 기운을 채워 균형을 잡아보세요.
+                  </p>
+                  <div className="ny-cap-foot">
+                    <div>
+                      <b>obud · 운동팔자</b>
+                      <span>나는 무슨 동물일까?</span>
+                    </div>
+                    <ObudSeal size={48} fontSize={15} />
+                  </div>
+                </div>
               </div>
-            )}
-            <div className="persona-why">
-              <span className="num" style={{ color: "#9cc0ec" }}>Why?</span>
-              {whyText}
-            </div>
-            <p className="muted" style={{ textAlign: "center", fontSize: 11, letterSpacing: "0.2em", margin: "12px 0 0" }}>
-              나는 무슨 동물일까? · 운동팔자
-            </p>
-          </div>
-
-          <div className="stack" style={{ marginTop: 16 }}>
-            <button
-              className="btn btn-primary"
-              onClick={saveImage}
-              disabled={saving || !rec}
-            >
-              {saving ? "이미지 만드는 중…" : "결과 이미지 저장하기"}
-            </button>
-            <button
-              className="btn btn-ghost"
-              onClick={share}
-              disabled={!rec || sharing}
-            >
-              {copied ? "링크를 복사했어요 ✓" : "친구에게 공유하기"}
-            </button>
-            <div className="share-row">
-              <button className="link-btn" onClick={copyLink} disabled={!rec}>
-                링크 복사
-              </button>
             </div>
           </div>
-
-        </>
+          <button className="btn btn-primary" onClick={saveImage} disabled={saving}>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ marginRight: 8, verticalAlign: -3 }}>
+              <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            {saving ? "부적 만드는 중…" : "행운부적 이미지 저장하기"}
+          </button>
+          <div className="ny-share-row">
+            <button className="btn btn-ghost" onClick={share} disabled={sharing}>
+              {copied ? "링크 복사됨 ✓" : "친구에게 공유하기"}
+            </button>
+            <button className="btn btn-ghost" onClick={copyLink}>
+              링크 복사
+            </button>
+          </div>
+        </section>
       )}
 
       <p className="disclaimer">

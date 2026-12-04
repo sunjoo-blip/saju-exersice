@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 
 type Theme = "light" | "dark";
 const KEY = "theme";
-const THEME_COLOR: Record<Theme, string> = { light: "#f4f6f3", dark: "#0e120f" };
+const THEME_COLOR: Record<Theme, string> = { light: "#EEF5E3", dark: "#0F1611" };
 
 function systemTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";

@@ -5,6 +5,13 @@ import InputForm from "@/components/InputForm";
 import ResultView from "@/components/ResultView";
 import Character from "@/components/Character";
 import Brand from "@/components/Brand";
+import {
+  Clover,
+  PollockCharm,
+  Ribbon,
+  TalismanCorners,
+  WalkingAnimals,
+} from "@/components/Ornaments";
 import type { SajuInput } from "@/lib/saju/types";
 import type { Recommendation } from "@/lib/ai/schema";
 import type { AnalyzeResponse, SajuResponse, SajuSuccess } from "@/lib/types";
@@ -30,6 +37,8 @@ export default function Home() {
   const [blockedMsg, setBlockedMsg] = useState<string | null>(null);
   // obud 로그인 후 복귀했는지 — true 면 결과지를 잠금 해제 상태로 렌더.
   const [unlocked, setUnlocked] = useState(false);
+  // 저장 이미지(행운부적) 상단 "2027 정미년 · {닉네임}에게" 용. 결과 저장본과 같이 보관.
+  const [nickname, setNickname] = useState<string>("");
 
   // 접속 코드는 localStorage 에 기억해 재입력 수고를 덜어줍니다.
   useEffect(() => {
@@ -43,15 +52,22 @@ export default function Home() {
     try {
       const saved = sessionStorage.getItem(RESULT_STORAGE_KEY);
       if (saved) {
-        const { base: b, rec: r, recError: e } = JSON.parse(saved) as {
+        const {
+          base: b,
+          rec: r,
+          recError: e,
+          nickname: n,
+        } = JSON.parse(saved) as {
           base: SajuSuccess | null;
           rec: Recommendation | null;
           recError: string | null;
+          nickname?: string;
         };
         if (b) {
           setBase(b);
           setRec(r ?? null);
           setRecError(e ?? null);
+          setNickname(n ?? "");
           setUnlocked(true);
           setStep("result");
           window.scrollTo({ top: 0 });
@@ -63,7 +79,11 @@ export default function Home() {
     // 마커는 한 번 쓰고 URL 에서 지운다(새로고침/공유 시 깔끔하게).
     const url = new URL(window.location.href);
     url.searchParams.delete("unlocked");
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+    window.history.replaceState(
+      null,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
   }, []);
 
   // 결과가 생기면(또는 AI 해석이 채워지면) 세션에 저장 — 로그인 왕복 대비.
@@ -72,12 +92,12 @@ export default function Home() {
     try {
       sessionStorage.setItem(
         RESULT_STORAGE_KEY,
-        JSON.stringify({ base, rec, recError }),
+        JSON.stringify({ base, rec, recError, nickname }),
       );
     } catch {
       // 저장 실패(용량/프라이빗 모드)해도 기능 자체엔 지장 없음.
     }
-  }, [step, base, rec, recError]);
+  }, [step, base, rec, recError, nickname]);
 
   function saveCode(next: string) {
     setCode(next);
@@ -132,7 +152,9 @@ export default function Home() {
     setRec(null);
     setRecError(null);
     try {
-      const data: AnalyzeResponse = await (await post("/api/analyze", input)).json();
+      const data: AnalyzeResponse = await (
+        await post("/api/analyze", input)
+      ).json();
       if (!data.ok) {
         setRecError(data.error);
         return;
@@ -144,6 +166,7 @@ export default function Home() {
   }
 
   async function analyze(input: SajuInput) {
+    setNickname(input.nickname ?? "");
     setStep("loading");
     try {
       // 1) 사주 계산 + 추천 운동은 규칙 기반이라 즉시 응답.
@@ -187,6 +210,8 @@ export default function Home() {
           rec={rec}
           recError={recError}
           initialUnlocked={unlocked}
+          nickname={nickname}
+          onHome={() => setStep("landing")}
         />
       )}
 
@@ -226,62 +251,85 @@ function Landing({
     <div className="landing">
       <Brand right={<span className="pill">무료 · 1분</span>} />
 
-      <div className="landing-hero">
+      <div className="ny-hero">
+        <span className="ny-badge">
+          <Clover size={14} color="#CDEFD2" />
+          2027 정미년 신년 운동운
+        </span>
         <h1 className="display">
           내 사주 속
           <br />
-          운동을 골라줄게
+          새해 운동을 골라줄게
         </h1>
-        <p className="sub">60가지 일주 동물 중 나는 누구?</p>
+        <p className="sub">올해 나를 지켜줄 일주 동물은 누구?</p>
       </div>
 
-      <div className="stage" aria-hidden>
-        <span className="stage-bubble">나랑 같이 운동할래?</span>
-        <div className="stage-hill" />
-        <Character name="여우" size={150} className="stage-side stage-left" />
-        <Character name="토끼" size={150} className="stage-side stage-right" />
-        <Character name="사자" size={220} className="stage-main" />
-      </div>
-
-      <div className="card landing-card">
-        <div className="field" style={{ marginTop: 0 }}>
-          <label htmlFor="access-code">접속 코드</label>
-          <input
-            id="access-code"
-            className="input"
-            placeholder="초대받은 코드를 입력하세요"
-            value={code}
-            onChange={(e) => {
-              onCodeChange(e.target.value);
-              if (codeError) setCodeError(null);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") handleEnter();
-            }}
-            autoComplete="off"
-          />
-          {codeError && (
-            <p className="error-text" style={{ marginTop: 8 }}>
-              {codeError}
-            </p>
-          )}
+      <div className="ny-talisman ny-landing-talisman" aria-hidden>
+        <div className="ny-hanji">
+          <div className="ny-hanji-in">
+            <TalismanCorners size={28} inset={22} />
+            <Clover
+              size={190}
+              color="var(--clover-pale)"
+              className="ny-stage-clover"
+            />
+            <Character name="사자" size={150} className="ny-stage-main" />
+            <Character
+              name="여우"
+              size={78}
+              animated={false}
+              className="ny-stage-left"
+            />
+            <Character
+              name="토끼"
+              size={76}
+              animated={false}
+              className="ny-stage-right"
+            />
+          </div>
         </div>
+        <Ribbon style={{ top: -38 }} />
+        <PollockCharm style={{ right: -26, bottom: -40 }} />
+      </div>
+
+      <div className="ny-code-card">
+        <label htmlFor="access-code">접속 코드</label>
+        <input
+          id="access-code"
+          className="input"
+          placeholder="초대받은 코드를 입력하세요"
+          value={code}
+          onChange={(e) => {
+            onCodeChange(e.target.value);
+            if (codeError) setCodeError(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") handleEnter();
+          }}
+          autoComplete="off"
+        />
+        {codeError && (
+          <p className="error-text" style={{ margin: 0 }}>
+            {codeError}
+          </p>
+        )}
         <button
           className="btn btn-primary"
           onClick={handleEnter}
           disabled={code.trim().length === 0 || verifying}
         >
-          {verifying ? "확인 중…" : "내 운동 동물 만나기"}
+          {verifying ? "확인 중…" : "내 새해 운동 부적 받기"}
         </button>
+        <p className="ny-under">액운은 막고, 운동운은 올리고 · 무료 1분</p>
       </div>
 
       <section className="roster">
         <h2 className="roster-title">이 친구들 중 하나가 나와요</h2>
         <ul className="roster-grid">
-          {ROSTER.map((name, i) => (
+          {ROSTER.map((name) => (
             <li key={name}>
-              <span className={`roster-tile tone-${i % 4}`}>
-                <Character name={name} size={74} animated={false} />
+              <span className="roster-tile">
+                <Character name={name} size={56} animated={false} />
               </span>
               {name}
             </li>
@@ -290,7 +338,8 @@ function Landing({
       </section>
 
       <p className="disclaimer">
-        초대받은 분만 접속 코드로 이용할 수 있어요. 생년월일은 결과 계산에만 쓰고 저장하지 않아요.
+        초대받은 분만 접속 코드로 이용할 수 있어요. 생년월일은 결과 계산에만
+        쓰고 저장하지 않아요.
         <br />
         명리학 기반 엔터테인먼트 콘텐츠이며 과학적 진단이 아닙니다.
       </p>
@@ -298,14 +347,48 @@ function Landing({
   );
 }
 
-const ROSTER = ["사자", "여우", "곰", "토끼", "고양이", "다람쥐", "기린", "학", "돌고래", "거북이"];
+const ROSTER = [
+  "사자",
+  "여우",
+  "곰",
+  "토끼",
+  "고양이",
+  "다람쥐",
+  "기린",
+  "학",
+  "돌고래",
+  "거북이",
+];
 
 function Loading() {
   return (
-    <div className="loading">
-      <Character name="거북이" size={180} />
-      <p className="loading-title">사주를 풀어보는 중…</p>
-      <p className="muted">오행과 신살을 살펴 내 운동 동물을 찾고 있어요.</p>
+    <div className="ny-loading" role="status" aria-live="polite">
+      <div className="ny-load-stage">
+        <WalkingAnimals top={204} />
+        <div className="ny-load-card">
+          <div className="ny-hanji">
+            <div className="ny-hanji-in">
+              <TalismanCorners size={28} inset={22} />
+              <Clover size={96} className="cl-spin" />
+            </div>
+          </div>
+          <div className="ny-load-seal stamp-in" aria-hidden>
+            obud
+          </div>
+        </div>
+      </div>
+      <div className="ny-load-text">
+        <h2>사주를 풀어보는 중…</h2>
+        <p>
+          오행과 신살을 살펴
+          <br />내 운동 동물을 찾고 있어요.
+        </p>
+        <div className="ny-dots" aria-hidden>
+          <i />
+          <i />
+          <i />
+        </div>
+      </div>
     </div>
   );
 }
