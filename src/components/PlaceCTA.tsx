@@ -138,7 +138,7 @@ export default function PlaceCTA({
   return (
     <div className="card">
       <p className="section-label">
-        <span className="sec-num">05</span>오붓 맞춤 스튜디오
+        <span className="sec-num">05</span>어디서 시작하지?
       </p>
 
       <div className="field">

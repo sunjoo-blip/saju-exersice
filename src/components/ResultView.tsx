@@ -275,15 +275,60 @@ export default function ResultView({
         <Ribbon style={{ top: -38 }} />
       </div>
 
+      {/* ===== 부족한 기운 (오행) — 인트로 바로 아래, 잠금 없이 공개 ===== */}
+      <section className="sec">
+        <SecHead
+          num="04"
+          label={`${isMissing ? "부족한 기운" : "채우면 좋은 기운"} · ${targets.map((o) => `${o}(${OHAENG_META[o].hanja})`).join(" · ")}`}
+        />
+          <div className="card" style={{ margin: 0 }}>
+            <p style={{ marginTop: 0 }}>
+              {isMissing ? (
+                <>
+                  {targets.map((o) => `${o}(${OHAENG_META[o].hanja})`).join(" · ")} 기운이
+                  비어 있어요.
+                </>
+              ) : (
+                <>
+                  {dominant}({OHAENG_META[dominant].hanja}) 기운이 가장 강해요.{" "}
+                  <strong>
+                    {targets[0]}({OHAENG_META[targets[0]].hanja})
+                  </strong>{" "}
+                  기운을 채워 흘려보내면 균형이 잡혀요.
+                </>
+              )}
+            </p>
+            <OhaengBars counts={saju.ohaeng.counts} total={saju.ohaeng.total} />
+            <ul style={{ margin: "12px 0 0", paddingLeft: 18 }} className="muted">
+              {targets.map((o) => (
+                <li key={o} style={{ marginBottom: 4 }}>
+                  {o}: {OHAENG_FILL_HINT[o]} 운동으로 채워보세요
+                </li>
+              ))}
+            </ul>
+          </div>
+      </section>
+
       <div className="ny-teaser">
-        <span>두근두근…</span>
         <h2>지금부터 알려줄게요</h2>
         {rec ? <p>{rec.intro}</p> : !recError && <div style={{ width: "100%", marginTop: 10 }}><Skeleton lines={3} /></div>}
       </div>
 
-      {/* ===== 2. 잘 맞는 운동 TOP 3 (3위 → 1위 카운트다운, 2·1위 잠금) ===== */}
+      {/* ===== 나의 운동 성향 ===== */}
       <section className="sec">
-        <SecHead num="01" label="나랑 잘 맞는 운동 TOP 3" />
+        <SecHead num="02" label="나의 운동 성향" locked={locked} />
+        {rec ? (
+          <Locked locked={locked} placeholder="시작 버튼을 누르기까지 오래 걸리는 타입이에요. 대신 루틴이 되면…">
+            <p className="sec-quote">{rec.tendency}</p>
+          </Locked>
+        ) : (
+          !recError && <Skeleton lines={3} />
+        )}
+      </section>
+
+      {/* ===== 잘 맞는 운동 TOP3 (3위 → 1위 카운트다운, 2·1위 잠금) ===== */}
+      <section className="sec">
+        <SecHead num="01" label="잘 맞는 운동 TOP3" />
         {rec ? (
           <div className="gate-wrap">
             {countdown.map((r) => {
@@ -377,21 +422,9 @@ export default function ResultView({
         )}
       </section>
 
-      {/* ===== 3. 나의 운동 성향 ===== */}
+      {/* ===== 27년 운동 개운법 (꾸준히 하는 팁) ===== */}
       <section className="sec">
-        <SecHead num="02" label="나의 운동 성향" locked={locked} />
-        {rec ? (
-          <Locked locked={locked} placeholder="시작 버튼을 누르기까지 오래 걸리는 타입이에요. 대신 루틴이 되면…">
-            <p className="sec-quote">{rec.tendency}</p>
-          </Locked>
-        ) : (
-          !recError && <Skeleton lines={3} />
-        )}
-      </section>
-
-      {/* ===== 4. 꾸준히 하는 팁 ===== */}
-      <section className="sec">
-        <SecHead num="03" label="꾸준히 하는 팁" locked={locked} />
+        <SecHead num="03" label="27년 운동 개운법" locked={locked} />
         {rec ? (
           <Locked locked={locked} placeholder="처음 2주는 같은 요일, 같은 시간에만. 그리고…">
             <ul className="tip-list">
@@ -405,44 +438,11 @@ export default function ResultView({
         )}
       </section>
 
-      {/* ===== 5. 채우면 좋은 기운 (오행) ===== */}
-      <section className="sec">
-        <SecHead num="04" label="채우면 좋은 기운" locked={locked} />
-        <Locked locked={locked} placeholder="내 사주에 채우면 좋은 기운과, 그걸 채우는 운동이에요.">
-          <div className="card" style={{ margin: 0 }}>
-            <p style={{ marginTop: 0 }}>
-              {isMissing ? (
-                <>
-                  {targets.map((o) => `${o}(${OHAENG_META[o].hanja})`).join(" · ")} 기운이
-                  비어 있어요.
-                </>
-              ) : (
-                <>
-                  {dominant}({OHAENG_META[dominant].hanja}) 기운이 가장 강해요.{" "}
-                  <strong>
-                    {targets[0]}({OHAENG_META[targets[0]].hanja})
-                  </strong>{" "}
-                  기운을 채워 흘려보내면 균형이 잡혀요.
-                </>
-              )}
-            </p>
-            <OhaengBars counts={saju.ohaeng.counts} total={saju.ohaeng.total} />
-            <ul style={{ margin: "12px 0 0", paddingLeft: 18 }} className="muted">
-              {targets.map((o) => (
-                <li key={o} style={{ marginBottom: 4 }}>
-                  {o}: {OHAENG_FILL_HINT[o]} 운동으로 채워보세요
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Locked>
-      </section>
-
-      {/* ===== 6. 오붓 맞춤 스튜디오 ===== */}
+      {/* ===== 어디서 시작하지? (오붓 맞춤 스튜디오) ===== */}
       {rec &&
         (locked ? (
           <section className="sec">
-            <SecHead num="05" label="오붓 맞춤 스튜디오" locked />
+            <SecHead num="05" label="어디서 시작하지?" locked />
             <Locked locked placeholder="내 동네에서 부족한 기운을 채울 수 있는 스튜디오예요.">
               {null}
             </Locked>
