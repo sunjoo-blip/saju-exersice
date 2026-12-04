@@ -2229,5 +2229,7 @@ html:root:not(#_) .chips .seg { border-width: 1.5px; border-style: solid; }
 /* 운동명과 "?" 버튼 세로 중앙 맞춤 */
 .reco-name:has(.ex-help) { display: flex; align-items: center; flex-wrap: wrap; }
 .reco-top .reco-name:has(.ex-help) { justify-content: center; }
-.reco-name .ex-help { vertical-align: initial; margin-top: 0; transform: translateY(-1.5px); } /* Jua 한글은 글자 잉크가 박스 위쪽에 붙어 있어 살짝 올려야 눈으로 수평 */
+.reco-name .ex-help { vertical-align: initial; margin-top: 0; }
+/* 버튼만 살짝 올림 — .ex-help 에 transform 을 주면 말풍선의 기준 상자가 버튼 크기로 줄어들어 세로로 찌그러짐 */
+.reco-name .ex-help-btn { transform: translateY(-1.5px); } /* Jua 한글은 글자 잉크가 박스 위쪽에 붙어 있어 살짝 올려야 눈으로 수평 */
 .ex-help-btn { line-height: 20px; padding-bottom: 1px; box-sizing: border-box; }
