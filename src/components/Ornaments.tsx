@@ -87,11 +87,10 @@ export function HanjiTalisman({ children, padding = "30px 22px 26px", style }:
 /* ── 로딩: 동물들이 부적 뒤로 걸어가기 ─────────────────────
    animations.css의 .walk / .bob 필요. 부적은 z-index: 1로 이 행보다 위에. */
 const ANIMALS = ["lion", "fox", "bear", "rabbit", "cat", "squirrel", "giraffe", "crane", "dolphin", "turtle"];
-export function WalkingAnimals({ top, ground = "var(--card-border)" }: { top?: number; ground?: string }) {
+export function WalkingAnimals({ top }: { top?: number }) {
   const row = [...ANIMALS, ...ANIMALS];
   return (
     <div aria-hidden="true" className="ny-walk-row" style={{ position: "absolute", left: 0, right: 0, top, height: 76, overflow: "hidden" }}>
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 6, height: 2, background: ground }} />
       <div className="walk" style={{ paddingTop: 6 }}>
         {row.map((a, i) => (
           <img key={i} className="bob" src={`/characters/${a}/idle.png`} alt=""
