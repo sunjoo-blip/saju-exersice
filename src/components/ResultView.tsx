@@ -618,14 +618,17 @@ export default function ResultView({
               {saving ? "부적 만드는 중…" : "행운부적 이미지 저장하기"}
             </button>
           )}
-          <div className="ny-share-row">
-            <button className="btn btn-ghost" onClick={share} disabled={sharing}>
-              {copied ? "링크 복사됨 ✓" : "친구에게 공유하기"}
-            </button>
-            <button className="btn btn-ghost" onClick={copyLink}>
-              링크 복사
-            </button>
-          </div>
+          {/* 공유·복사는 잠금 해제 후에만 — 자랑할 부적 이미지가 생긴 뒤에 노출 */}
+          {!locked && (
+            <div className="ny-share-row">
+              <button className="btn btn-ghost" onClick={share} disabled={sharing}>
+                {copied ? "링크 복사됨 ✓" : "친구에게 공유하기"}
+              </button>
+              <button className="btn btn-ghost" onClick={copyLink}>
+                링크 복사
+              </button>
+            </div>
+          )}
         </section>
       )}
 
