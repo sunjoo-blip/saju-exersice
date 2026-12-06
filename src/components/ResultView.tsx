@@ -21,6 +21,26 @@ function siteUrl(): string {
 }
 
 /**
+ * 캡처 영역 안의 모든 <img> 를 디코드 완료까지 기다린다.
+ * Safari 는 html-to-image 가 쓰는 <foreignObject> 안의 이미지를 비동기로 그려서,
+ * 미처 로드가 끝나지 않으면 3D 캐릭터가 통째로 빠진 채 캡처된다. (안드로이드/크롬은 괜찮음)
+ */
+async function waitForImages(node: HTMLElement): Promise<void> {
+  const imgs = Array.from(node.querySelectorAll("img"));
+  await Promise.all(
+    imgs.map((img) =>
+      img.decode().catch(() => {
+        // decode 실패(미지원/디코드 에러) 시 load 이벤트로 폴백
+        if (img.complete) return;
+        return new Promise<void>((res) => {
+          img.onload = img.onerror = () => res();
+        });
+      }),
+    ),
+  );
+}
+
+/**
  * 결과지 블러 게이트 on/off. NEXT_PUBLIC_RESULT_GATE=off 면 처음부터 전체 공개.
  * ⚠️ 지금은 화면에서만 가리는 방식이라 응답 데이터에는 전체 결과가 들어 있습니다.
  *    로그인 연동 시 2·1위/상세는 서버에서 로그인 후에만 내려주도록 바꿔야 합니다.
@@ -120,8 +140,17 @@ export default function ResultView({
   const targets = fillTargets(saju.ohaeng);
 
   async function renderCard(): Promise<string> {
+    const node = cardRef.current!;
     // 360×640 부적을 3배로 → 1080×1920 (인스타 스토리 비율)
-    return toPng(cardRef.current!, { pixelRatio: 3, cacheBust: true, width: 360, height: 640, style: { transform: "none" } });
+    const opts = { pixelRatio: 3, cacheBust: true, width: 360, height: 640, style: { transform: "none" } };
+    // 캡처 전에 캐릭터 PNG 등 내부 이미지 디코드를 끝까지 기다린다.
+    await waitForImages(node);
+    // Safari(및 iOS 의 모든 WebKit 브라우저)는 <foreignObject> 이미지가 첫 패스에서
+    // 비어 나오는 알려진 버그가 있어, 같은 캡처를 여러 번 돌려 워밍업한다.
+    // 크롬에선 매 패스 결과가 동일하므로 마지막 것만 쓰면 된다.
+    await toPng(node, opts);
+    await toPng(node, opts);
+    return toPng(node, opts);
   }
 
   async function saveImage() {
