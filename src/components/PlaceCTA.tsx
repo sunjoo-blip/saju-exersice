@@ -69,6 +69,8 @@ export default function PlaceCTA({
     setLoc(r.subs ? subToLoc(r.subs[0]) : { id: r.id, label: r.label, lat: r.lat, lng: r.lng });
   }
   const [studios, setStudios] = useState<Studio[] | null>(null);
+  // 선택한 운동이 있는 서울 구 id 집합 (null = 조회 전/대상 아님 → 전체 표시)
+  const [availSubs, setAvailSubs] = useState<Set<string> | null>(null);
   const [loading, setLoading] = useState(false);
   const [locError, setLocError] = useState<string | null>(null);
   const [mapOk, setMapOk] = useState(NAVER_MAP_ENABLED);
@@ -101,6 +103,38 @@ export default function PlaceCTA({
     return () => ctrl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, loc, fill.join(",")]);
+
+  // 서울을 골랐을 때만, 선택한 운동이 실제로 있는 구를 조회해 빈 구 칩을 숨긴다.
+  useEffect(() => {
+    const r = REGIONS.find((x) => x.id === regionId);
+    if (!selected || !r?.subs) {
+      setAvailSubs(null);
+      return;
+    }
+    let cancelled = false;
+    setAvailSubs(null); // 조회 중엔 전체 표시(이전 운동 기준으로 거르지 않기)
+    fetch(`/api/studios/availability?categoryIds=${OBUD_CATEGORY_ID[selected]}`)
+      .then((res) => res.json())
+      .then((j: { subs?: string[] }) => {
+        if (!cancelled) setAvailSubs(new Set(j.subs ?? []));
+      })
+      .catch(() => {
+        if (!cancelled) setAvailSubs(null); // 조회 실패 시엔 전부 보여줌(막지 않음)
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selected, regionId]);
+
+  // 선택 중이던 구가 비게 되면 사용 가능한 첫 구(없으면 유지)로 옮긴다.
+  useEffect(() => {
+    if (!availSubs || loc.id === "me") return;
+    const r = REGIONS.find((x) => x.id === regionId);
+    if (!r?.subs || availSubs.has(loc.id)) return;
+    const next = r.subs.find((s) => availSubs.has(s.id));
+    if (next) setLoc(subToLoc(next));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [availSubs]);
 
   function pickMyLocation() {
     setLocError(null);
@@ -182,8 +216,8 @@ export default function PlaceCTA({
             </button>
           ))}
         </div>
-        {/* 2단계: 서울 하위 구 (오행 추천 ✨ 먼저) */}
-        {subRow && (
+        {/* 2단계: 서울 하위 구 (오행 추천 ✨ 먼저). 선택한 운동이 없는 구는 숨김 */}
+        {subRow && subRow.list.some((s) => !availSubs || availSubs.has(s.id)) && (
           <div
             className="chips"
             style={{
@@ -193,7 +227,9 @@ export default function PlaceCTA({
               borderRadius: 12,
             }}
           >
-            {subRow.list.map((s) => (
+            {subRow.list
+              .filter((s) => !availSubs || availSubs.has(s.id))
+              .map((s) => (
               <button
                 key={s.id}
                 type="button"
