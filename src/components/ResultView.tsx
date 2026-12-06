@@ -382,8 +382,7 @@ export default function ResultView({
               <b>
                 {nickname.trim() && <>{nickname.trim()}님, </>}
                 {introSummary(rec.intro)}
-              </b>{" "}
-              27년 이 기운을 보완하기 위해 잘 맞는 운동 TOP3를 알려줄게요.
+              </b>
             </p>
           ) : (
             !recError && <Skeleton lines={3} />
