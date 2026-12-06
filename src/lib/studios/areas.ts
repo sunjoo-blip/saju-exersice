@@ -3,7 +3,7 @@
  * (오붓 v4 지도 검색은 bounds 또는 regionIds 가 필요)
  */
 
-/** 서울 하위 지역 — 포함 구(區)로 보완 오행 추천을 강조. "서울 전체"는 districts: [] */
+/** 하위 지역 (서울 구 / 경기 시·군 묶음) — 포함 지명으로 보완 오행 추천을 강조. "○○ 전체"는 districts: [] */
 export type SubArea = {
   id: string;
   label: string;
@@ -42,10 +42,28 @@ export const SEOUL_SUBS: SubArea[] = [
   { id: "gangseo", label: "강서·양천", lat: 37.534, lng: 126.858, districts: ["강서", "양천"] },
 ];
 
-/** 시/도 프리셋 — 서울만 하위 지역, 나머지는 대표 좌표로 바로 검색 */
+/** 경기 시·군을 묶은 하위 지역 (좌표는 묶음 가운데 시청 대략값). districts 는 DISTRICT_OHAENG 키 */
+export const GYEONGGI_SUBS: SubArea[] = [
+  { id: "gyeonggi_all", label: "경기 전체", lat: 37.2636, lng: 127.0286, districts: [] },
+  { id: "gg_seongnam", label: "성남·하남", lat: 37.42, lng: 127.1265, districts: ["성남", "하남"] },
+  { id: "gg_suwon", label: "수원·용인·화성", lat: 37.2636, lng: 127.0286, districts: ["수원", "용인", "화성", "오산"] },
+  { id: "gg_anyang", label: "안양·군포·의왕·과천", lat: 37.3943, lng: 126.9568, districts: ["안양", "군포", "의왕", "과천"] },
+  { id: "gg_bucheon", label: "부천·광명", lat: 37.5035, lng: 126.766, districts: ["부천", "광명"] },
+  { id: "gg_ansan", label: "안산·시흥", lat: 37.3219, lng: 126.8309, districts: ["안산", "시흥"] },
+  { id: "gg_pyeongtaek", label: "평택", lat: 36.9921, lng: 127.1129, districts: ["평택"] },
+  { id: "gg_goyang", label: "고양·파주", lat: 37.6584, lng: 126.832, districts: ["고양", "파주"] },
+  { id: "gg_gimpo", label: "김포", lat: 37.6153, lng: 126.7156, districts: ["김포"] },
+  { id: "gg_uijeongbu", label: "의정부·양주·동두천", lat: 37.7381, lng: 127.0337, districts: ["의정부", "양주", "동두천"] },
+  { id: "gg_gwangju", label: "광주·양평", lat: 37.4295, lng: 127.255, districts: ["광주", "양평"] },
+  { id: "gg_pocheon", label: "포천·연천·가평", lat: 37.8949, lng: 127.2003, districts: ["포천", "연천", "가평"] },
+  { id: "gg_namyangju", label: "남양주·구리", lat: 37.636, lng: 127.2165, districts: ["남양주", "구리"] },
+  { id: "gg_icheon", label: "이천·여주·안성", lat: 37.272, lng: 127.435, districts: ["이천", "여주", "안성"] },
+];
+
+/** 시/도 프리셋 — 서울·경기는 하위 지역, 나머지는 대표 좌표로 바로 검색 */
 export const REGIONS: Region[] = [
   { id: "seoul", label: "서울", lat: 37.5665, lng: 126.978, subs: SEOUL_SUBS },
-  { id: "gyeonggi", label: "경기", lat: 37.2636, lng: 127.0286 },
+  { id: "gyeonggi", label: "경기", lat: 37.2636, lng: 127.0286, subs: GYEONGGI_SUBS },
   { id: "incheon", label: "인천", lat: 37.4563, lng: 126.7052 },
   { id: "jeju", label: "제주", lat: 33.4996, lng: 126.5312 },
   { id: "busan", label: "부산", lat: 35.1577, lng: 129.0594 },

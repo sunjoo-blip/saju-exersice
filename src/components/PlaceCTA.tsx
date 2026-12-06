@@ -26,9 +26,9 @@ const OBUD_URL = process.env.NEXT_PUBLIC_OBUD_URL || "https://www.obud.co";
 
 type Loc = { id: string; label: string; lat: number; lng: number };
 
-/** 하위 지역(SubArea) → 검색/지도에 쓰는 Loc. "서울 전체"는 라벨을 "서울"로 */
+/** 하위 지역(SubArea) → 검색/지도에 쓰는 Loc. "서울 전체"·"경기 전체"는 라벨을 "서울"·"경기"로 */
 function subToLoc(s: SubArea): Loc {
-  return { id: s.id, label: s.label === "서울 전체" ? "서울" : s.label, lat: s.lat, lng: s.lng };
+  return { id: s.id, label: s.label.replace(/ 전체$/, ""), lat: s.lat, lng: s.lng };
 }
 
 /**
@@ -46,11 +46,11 @@ export default function PlaceCTA({
   fill?: Ohaeng[];
 }) {
   const [selected, setSelected] = useState(recommendations[0]?.name);
-  // 지역: 시/도(REGIONS) 한 줄 → 서울만 하위 구 칩. 비서울은 대표 좌표로 바로 검색.
+  // 지역: 시/도(REGIONS) → 서울·경기는 하위 지역 칩. 나머지는 대표 좌표로 바로 검색.
   const [regionId, setRegionId] = useState("seoul");
   const [loc, setLoc] = useState<Loc>(() => subToLoc(SEOUL_SUBS[0])); // 서울 전체
 
-  // 선택한 시/도의 하위 지역 — 보완 오행 맞는 구를 앞으로 정렬 + ✨ 강조 (서울만 해당)
+  // 선택한 시/도의 하위 지역 — 보완 오행 맞는 곳을 앞으로 정렬 + ✨ 강조 (서울·경기)
   const subRow = useMemo(() => {
     const r = REGIONS.find((x) => x.id === regionId);
     if (!r?.subs) return null;
@@ -89,7 +89,11 @@ export default function PlaceCTA({
 
   function pickRegion(r: Region) {
     setRegionId(r.id);
-    setLoc(r.subs ? subToLoc(r.subs[0]) : { id: r.id, label: r.label, lat: r.lat, lng: r.lng });
+    // 하위 지역이 있으면 기운 맞는 첫 동네(없으면 "○○ 전체")를 바로 골라 둠
+    const reco = r.subs?.find(
+      (x) => x.districts.length > 0 && areaOhaeng(x.lat, x.lng, x.districts).some((o) => fill.includes(o)),
+    );
+    setLoc(r.subs ? subToLoc(reco ?? r.subs[0]) : { id: r.id, label: r.label, lat: r.lat, lng: r.lng });
     if (!r.subs) setSheetOpen(false); // 하위 지역이 없으면 바로 닫기 (서울은 동네까지 고르게 둠)
   }
   const [studios, setStudios] = useState<Studio[] | null>(null);
@@ -128,7 +132,7 @@ export default function PlaceCTA({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, loc, fill.join(",")]);
 
-  // 서울을 골랐을 때만, 선택한 운동이 실제로 있는 구를 조회해 빈 구 칩을 숨긴다.
+  // 하위 지역이 있는 시/도(서울·경기)만, 선택한 운동이 실제로 있는 곳을 조회해 빈 칩을 숨긴다.
   useEffect(() => {
     const r = REGIONS.find((x) => x.id === regionId);
     if (!selected || !r?.subs) {
@@ -137,7 +141,7 @@ export default function PlaceCTA({
     }
     let cancelled = false;
     setAvailSubs(null); // 조회 중엔 전체 표시(이전 운동 기준으로 거르지 않기)
-    fetch(`/api/studios/availability?categoryIds=${OBUD_CATEGORY_ID[selected]}`)
+    fetch(`/api/studios/availability?categoryIds=${OBUD_CATEGORY_ID[selected]}&region=${regionId}`)
       .then((res) => res.json())
       .then((j: { subs?: string[] }) => {
         if (!cancelled) setAvailSubs(new Set(j.subs ?? []));
@@ -225,12 +229,12 @@ export default function PlaceCTA({
   const locLabel =
     loc.id === "me"
       ? "내 위치"
-      : region?.subs && loc.label !== region.label && loc.label !== "서울"
+      : region?.subs && loc.label !== region.label
         ? `${region.label} · ${loc.label}`
         : region?.label ?? loc.label;
   // 기운 맞는 동네 우선 배지 — 서울 추천 동네를 골랐을 때만
   const showFillBadge =
-    fill.length > 0 && regionId === "seoul" && loc.id !== "me" && !!subRow?.recoIds.has(loc.id);
+    fill.length > 0 && loc.id !== "me" && !!subRow?.recoIds.has(loc.id);
   const visibleSubs = subRow?.list.filter((x) => !availSubs || availSubs.has(x.id)) ?? [];
 
   return (

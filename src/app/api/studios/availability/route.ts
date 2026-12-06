@@ -1,6 +1,6 @@
 /**
- * GET /api/studios/availability?categoryIds=14
- * 선택한 운동(카테고리)에 대해 서울 하위 구 중 어디에 등록된 스튜디오가 있는지만 알려줍니다.
+ * GET /api/studios/availability?categoryIds=14&region=seoul
+ * 선택한 운동(카테고리)에 대해 서울·경기 하위 지역 중 어디에 등록된 스튜디오가 있는지만 알려줍니다.
  * - 각 서울 구를 실제 검색과 동일한 bounds 로 limit=1 프록시 조회
  *   → 칩을 선택했을 때 실제로 스튜디오가 뜰 구만 반환(= 빈 구 칩을 숨기기 위함)
  * - "서울 전체"(seoul_all)는 하위 구가 하나라도 있으면 사용 가능으로 봄
@@ -9,7 +9,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { boundsAround, SEOUL_SUBS } from "@/lib/studios/areas";
+import { boundsAround, REGIONS } from "@/lib/studios/areas";
 
 export const runtime = "nodejs";
 
@@ -51,12 +51,16 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false, subs: [] }, { status: 400 });
   }
 
-  // 실 좌표가 있는 서울 구만 병렬 조회 ("서울 전체"는 districts 가 비어 있어 제외)
-  const seoulSubs = SEOUL_SUBS.filter((s) => s.districts.length > 0);
-  const flags = await Promise.all(seoulSubs.map((s) => hasStudio(s.lat, s.lng, categoryIds)));
+  // ?region=seoul|gyeonggi (기본 seoul) — 그 시/도의 실 하위 지역만 병렬 조회 ("○○ 전체"는 districts 가 비어 제외)
+  const regionId = url.searchParams.get("region") || "seoul";
+  const region = REGIONS.find((r) => r.id === regionId);
+  if (!region?.subs) return NextResponse.json({ ok: true, subs: [] });
+  const realSubs = region.subs.filter((s) => s.districts.length > 0);
+  const flags = await Promise.all(realSubs.map((s) => hasStudio(s.lat, s.lng, categoryIds)));
 
-  const subs = seoulSubs.filter((_, i) => flags[i]).map((s) => s.id);
-  if (subs.length > 0) subs.push("seoul_all"); // 하위 구가 하나라도 있으면 "서울 전체" 노출
+  const subs = realSubs.filter((_, i) => flags[i]).map((s) => s.id);
+  const allId = region.subs.find((s) => s.districts.length === 0)?.id;
+  if (subs.length > 0 && allId) subs.push(allId); // 하위 지역이 하나라도 있으면 "○○ 전체" 노출
 
   return NextResponse.json({ ok: true, subs });
 }
