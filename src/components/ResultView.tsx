@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import type { Recommendation } from "@/lib/ai/schema";
 import type { SajuSuccess } from "@/lib/types";
@@ -18,6 +18,17 @@ import { Clover, HangingPollock, ObudSeal, Ribbon } from "./Ornaments";
 /** 공유 링크 — 환경변수가 없으면 현재 접속 도메인 사용 (localhost 링크가 공유되던 문제 방지) */
 function siteUrl(): string {
   return process.env.NEXT_PUBLIC_SITE_URL || window.location.origin;
+}
+
+/**
+ * 애플 WebKit(맥 Safari + iOS 의 모든 브라우저)인지. 여기서만 캡처 워밍업 패스가 필요하다.
+ * iOS 는 Chrome/Firefox(CriOS/FxiOS)도 내부가 WebKit 이라 포함. 크롬/안드로이드(Blink)는 제외.
+ */
+function needsCaptureWarmup(): boolean {
+  const ua = navigator.userAgent;
+  const isIOS = /iP(hone|ad|od)/.test(ua);
+  const isMacSafari = /^((?!chrome|android).)*safari/i.test(ua);
+  return isIOS || isMacSafari;
 }
 
 /**
@@ -130,6 +141,10 @@ export default function ResultView({
   const { saju } = base;
   const recos = rec?.recommendations ?? [];
   const cardRef = useRef<HTMLDivElement>(null);
+  // 안드로이드 크롬은 navigator.share() 호출 시 탭 직후의 짧은 사용자 활성화(user activation)가
+  // 필요하다. 공유 이미지를 즉석에서 렌더(toPng ×3)하면 그 사이 활성화가 만료돼 공유 시트가
+  // 안 뜬다. 그래서 잠금 해제 직후 미리 파일을 만들어 캐싱해 두고, 탭 시 동기적으로 공유한다.
+  const shareFileRef = useRef<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -145,11 +160,12 @@ export default function ResultView({
     const opts = { pixelRatio: 3, cacheBust: true, width: 360, height: 640, style: { transform: "none" } };
     // 캡처 전에 캐릭터 PNG 등 내부 이미지 디코드를 끝까지 기다린다.
     await waitForImages(node);
-    // Safari(및 iOS 의 모든 WebKit 브라우저)는 <foreignObject> 이미지가 첫 패스에서
-    // 비어 나오는 알려진 버그가 있어, 같은 캡처를 여러 번 돌려 워밍업한다.
-    // 크롬에선 매 패스 결과가 동일하므로 마지막 것만 쓰면 된다.
-    await toPng(node, opts);
-    await toPng(node, opts);
+    // 애플 WebKit 만 <foreignObject> 이미지가 첫 패스에서 비어 나오는 버그가 있어
+    // 워밍업 패스를 추가한다. 크롬/안드로이드는 한 번이면 충분(불필요한 재캡처로 느려짐 방지).
+    if (needsCaptureWarmup()) {
+      await toPng(node, opts);
+      await toPng(node, opts);
+    }
     return toPng(node, opts);
   }
 
@@ -178,20 +194,12 @@ export default function ResultView({
     setSharing(true);
     try {
       if (navigator.share) {
-        if (locked) {
-          // 잠금 상태에선 부적 이미지 없이 링크만 공유
-          await navigator.share({ text, url: siteUrl() });
+        // 미리 캐싱해 둔 이미지가 있으면 그걸로 즉시 공유(안드로이드 user activation 유지).
+        // 캐시가 아직 없으면 느린 즉석 렌더 대신 링크만 공유해 공유 시트를 반드시 띄운다.
+        const file = locked ? null : shareFileRef.current;
+        if (file && navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file], text });
           return;
-        }
-        try {
-          const blob = await (await fetch(await renderCard())).blob();
-          const file = new File([blob], "unwoonpalja.png", { type: "image/png" });
-          if (navigator.canShare?.({ files: [file] })) {
-            await navigator.share({ files: [file], text });
-            return;
-          }
-        } catch (e) {
-          if ((e as Error).name === "AbortError") return; // 사용자가 공유 취소
         }
         await navigator.share({ text, url: siteUrl() });
         return;
@@ -241,6 +249,30 @@ export default function ResultView({
   const countdown = recos.map((r, i) => ({ ...r, rank: i + 1 })).reverse();
   // 블러 게이트: 3위만 공개, 2위·1위와 이후 섹션은 잠금 해제 후 공개
   const locked = RESULT_GATE_ON && !unlocked;
+
+  /**
+   * 잠금이 풀리고 결과가 준비되면 공유 이미지를 백그라운드에서 미리 렌더해 캐싱한다.
+   * (안드로이드 크롬 공유 시트가 안 뜨던 문제 — shareFileRef 주석 참고)
+   */
+  useEffect(() => {
+    if (locked || !rec || !cardRef.current) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const blob = await (await fetch(await renderCard())).blob();
+        if (!cancelled) {
+          shareFileRef.current = new File([blob], "unwoonpalja.png", { type: "image/png" });
+        }
+      } catch {
+        // 미리 렌더 실패 시엔 탭 시점에 링크 공유로 폴백한다.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // rec/locked 가 바뀌면 캐시 재생성
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locked, rec]);
 
   /**
    * 잠금 해제 = 오붓 카카오 로그인으로 보냄.
