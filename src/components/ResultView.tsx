@@ -96,12 +96,27 @@ function introSummary(intro: string): string {
   return (kept.length ? kept : sentences).join("").trim();
 }
 
+/** 잠금 표시용 자물쇠 (선 아이콘) — 섹션 제목·순위·행운부적 미리보기에서 같은 모양으로 */
+function LockIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none" }}>
+      <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M8 10 V7 a4 4 0 0 1 8 0 V10" fill="none" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  );
+}
+
 function SecHead({ num, label, locked }: { num: string; label: string; locked?: boolean }) {
   return (
     <p className="section-label">
       <span className="sec-num">{num}</span>
       {label}
-      {locked && <span className="sec-lock">🔒 {LOCK_LABEL}</span>}
+      {locked && (
+        <span className="sec-lock">
+          <LockIcon />
+          {LOCK_LABEL}
+        </span>
+      )}
     </p>
   );
 }
@@ -437,10 +452,7 @@ export default function ResultView({
                       <div className="ny-dots-mask">● ● ● ●</div>
                     </div>
                     <span className="ny-lock-label">
-                      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
-                        <path d="M8 10 V7 a4 4 0 0 1 8 0 V10" fill="none" stroke="currentColor" strokeWidth="2" />
-                      </svg>
+                      <LockIcon />
                       {LOCK_LABEL}
                     </span>
                   </div>
@@ -453,7 +465,7 @@ export default function ResultView({
                 >
                   <div className="reco-thumb" aria-hidden>
                     {hidden ? (
-                      "🔒"
+                      <LockIcon size={22} />
                     ) : scene ? (
                       <Character name={rec.character!} exercise={r.name} size={84} />
                     ) : (
@@ -544,10 +556,7 @@ export default function ResultView({
           <div className={`ny-save-preview-wrap${locked ? " is-locked" : ""}`} aria-hidden>
             {locked && (
               <span className="ny-save-lock">
-                <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-                  <rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
-                  <path d="M8 10 V7 a4 4 0 0 1 8 0 V10" fill="none" stroke="currentColor" strokeWidth="2" />
-                </svg>
+                <LockIcon />
                 {LOCK_LABEL}
               </span>
             )}

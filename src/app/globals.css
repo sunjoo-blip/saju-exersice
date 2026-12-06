@@ -2271,3 +2271,10 @@ html:root:not(#_) .place-sheet .place-me { align-self: flex-start; border-width:
 .place-sheet .place-note { font-size: 12px; margin: -4px 0 0; }
 .place-sheet .place-subs { padding: 10px; border: 1px solid var(--card-border); border-radius: 12px; }
 @media (prefers-reduced-motion: reduce) { .place-sheet { animation: none; } }
+/* 잠금 표시 통일: 선 자물쇠 + 흰 알약 (행운부적 미리보기 라벨과 같은 모양) */
+html .section-label .sec-lock {
+  display: inline-flex; align-items: center; gap: 5px;
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--card-border); box-shadow: 0 2px 8px rgba(0,0,0,.08);
+  font: 700 12px "Noto Sans KR", sans-serif; padding: 5px 11px;
+}
