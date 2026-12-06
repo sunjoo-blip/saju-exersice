@@ -2233,3 +2233,41 @@ html:root:not(#_) .chips .seg { border-width: 1.5px; border-style: solid; }
 /* 버튼만 살짝 올림 — .ex-help 에 transform 을 주면 말풍선의 기준 상자가 버튼 크기로 줄어들어 세로로 찌그러짐 */
 .reco-name .ex-help-btn { transform: translateY(-1.5px); } /* Jua 한글은 글자 잉크가 박스 위쪽에 붙어 있어 살짝 올려야 눈으로 수평 */
 .ex-help-btn { line-height: 20px; padding-bottom: 1px; box-sizing: border-box; }
+
+/* ── "어디서 시작하지?" 모바일 한 화면 구성 ── */
+.place-cta .place-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -18px 10px; padding: 0 18px; }
+html:root:not(#_) .place-cta .place-row .seg { font-size: 14px; padding: 0 12px; min-height: 40px; }
+.place-cta .place-row::-webkit-scrollbar { display: none; }
+.place-loc-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.place-loc-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px;
+  border-radius: 999px; border: 1.5px solid var(--card-border); background: var(--card); color: var(--text);
+  font: 700 14px "Noto Sans KR", sans-serif; cursor: pointer;
+}
+.place-loc-btn span { font-size: 11px; color: var(--text-muted); }
+.place-fill-badge { font-size: 12px; font-weight: 700; color: var(--green-600); background: var(--chip-bg); border-radius: 999px; padding: 5px 10px; }
+.place-cta .studio-map, .place-cta .studio-schematic { height: 210px; }
+.studio-rail {
+  display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  margin: 10px -18px 0; padding: 0 18px 4px; scroll-padding: 0 18px;
+}
+.studio-rail::-webkit-scrollbar { display: none; }
+.studio-rail-item { flex: 0 0 86%; scroll-snap-align: start; }
+.studio-rail-item:only-child { flex-basis: 100%; }
+.studio-rail-item .studio-card { height: 100%; background: var(--card); border: 1.5px solid var(--card-border); }
+.studio-rail-item.is-picked .studio-card { border-color: var(--green-600); }
+.place-sheet-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; justify-content: center; }
+.place-sheet {
+  width: 100%; max-width: 520px; max-height: 80vh; overflow-y: auto;
+  background: var(--card); color: var(--text); border-radius: 22px 22px 0 0;
+  padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 12px;
+  animation: sheetup .22s ease-out;
+}
+@keyframes sheetup { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
+.place-sheet-head { display: flex; align-items: center; justify-content: space-between; font-size: 17px; }
+.place-sheet-close { width: 40px; height: 40px; border: 0; background: none; color: var(--text-muted); font-size: 18px; cursor: pointer; }
+html:root:not(#_) .place-sheet .place-me { align-self: flex-start; border-width: 1.5px; border-style: solid; min-height: 40px; padding: 0 14px; }
+.place-sheet .place-note { font-size: 12px; margin: -4px 0 0; }
+.place-sheet .place-subs { padding: 10px; border: 1px solid var(--card-border); border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { .place-sheet { animation: none; } }

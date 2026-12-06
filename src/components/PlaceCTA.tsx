@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   EXERCISE_EMOJI,
   OBUD_CATEGORY_ID,
@@ -18,9 +18,9 @@ import {
 import type { Ohaeng } from "@/lib/saju/constants";
 import StudioMap, { NAVER_MAP_ENABLED } from "./StudioMap";
 import SchematicMap from "./SchematicMap";
-import { areaOhaeng, districtsOf } from "@/lib/studios/ohaengPlaces";
+import { areaOhaeng } from "@/lib/studios/ohaengPlaces";
 
-const OHAENG_LABEL: Record<Ohaeng, string> = { 목: "木", 화: "火", 토: "土", 금: "金", 수: "水" };
+const OHAENG_WORD: Record<Ohaeng, string> = { 목: "나무", 화: "불", 토: "흙", 금: "쇠", 수: "물" };
 
 const OBUD_URL = process.env.NEXT_PUBLIC_OBUD_URL || "https://www.obud.co";
 
@@ -64,9 +64,33 @@ export default function PlaceCTA({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [regionId, fill.join(",")]);
 
+  // 처음엔 기운에 맞는 추천 동네(✨ 첫 번째)를 골라 둠 — 대부분은 지역 시트를 열 필요가 없게
+  const didAutoPick = useRef(false);
+  useEffect(() => {
+    if (didAutoPick.current || !subRow) return;
+    didAutoPick.current = true;
+    const first = subRow.list.find((x) => subRow.recoIds.has(x.id));
+    if (first) setLoc(subToLoc(first));
+  }, [subRow]);
+
+  // 지역 선택 바텀시트
+  const [sheetOpen, setSheetOpen] = useState(false);
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSheetOpen(false);
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [sheetOpen]);
+
   function pickRegion(r: Region) {
     setRegionId(r.id);
     setLoc(r.subs ? subToLoc(r.subs[0]) : { id: r.id, label: r.label, lat: r.lat, lng: r.lng });
+    if (!r.subs) setSheetOpen(false); // 하위 지역이 없으면 바로 닫기 (서울은 동네까지 고르게 둠)
   }
   const [studios, setStudios] = useState<Studio[] | null>(null);
   // 선택한 운동이 있는 서울 구 id 집합 (null = 조회 전/대상 아님 → 전체 표시)
@@ -143,17 +167,45 @@ export default function PlaceCTA({
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      (pos) =>
+      (pos) => {
         setLoc({
           id: "me",
           label: "내 위치",
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
-        }),
+        });
+        setSheetOpen(false);
+      },
       () => setLocError("위치 권한이 없어요. 지역을 골라주세요."),
       { timeout: 8000 },
     );
   }
+
+  // 스튜디오 카드 가로 넘기기 ↔ 지도 핀 동기화
+  const railRef = useRef<HTMLDivElement>(null);
+  const railScrolling = useRef(false);
+  function onRailScroll() {
+    const el = railRef.current;
+    if (!el || !studios?.length) return;
+    const first = el.firstElementChild as HTMLElement | null;
+    if (!first) return;
+    const step = first.offsetWidth + 10;
+    const i = Math.max(0, Math.min(studios.length - 1, Math.round(el.scrollLeft / step)));
+    railScrolling.current = true;
+    if (studios[i].slug !== picked) setPicked(studios[i].slug);
+  }
+  useEffect(() => {
+    // 핀을 눌러 picked 가 바뀐 경우에만 해당 카드로 스크롤 (카드를 넘겨서 바뀐 경우는 그대로)
+    if (railScrolling.current) {
+      railScrolling.current = false;
+      return;
+    }
+    const el = railRef.current;
+    const i = studios?.findIndex((x) => x.slug === picked) ?? -1;
+    if (!el || i < 0) return;
+    const card = el.children[i] as HTMLElement | undefined;
+    if (card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft, behavior: "smooth" });
+  }, [picked, studios]);
 
   function open(url: string) {
     window.open(url, "_blank", "noopener,noreferrer");
@@ -169,104 +221,54 @@ export default function PlaceCTA({
     flex: "0 0 auto",
   });
 
+  const region = REGIONS.find((x) => x.id === regionId);
+  const locLabel =
+    loc.id === "me"
+      ? "내 위치"
+      : region?.subs && loc.label !== region.label && loc.label !== "서울"
+        ? `${region.label} · ${loc.label}`
+        : region?.label ?? loc.label;
+  // 기운 맞는 동네 우선 배지 — 서울 추천 동네를 골랐을 때만
+  const showFillBadge =
+    fill.length > 0 && regionId === "seoul" && loc.id !== "me" && !!subRow?.recoIds.has(loc.id);
+  const visibleSubs = subRow?.list.filter((x) => !availSubs || availSubs.has(x.id)) ?? [];
+
   return (
-    <div className="card">
+    <div className="card place-cta">
       <p className="section-label">
         <span className="sec-num">05</span>어디서 시작하지?
       </p>
 
-      <div className="field">
-        <label>운동</label>
-        <div className="chips">
-          {recommendations.map((r) => (
-            <button
-              key={r.name}
-              type="button"
-              className="seg"
-              style={chip(selected === r.name)}
-              onClick={() => setSelected(r.name)}
-            >
-              {EXERCISE_EMOJI[r.name]} {r.name}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="field">
-        <label>지역</label>
-        {/* 1단계: 📍 내 위치 + 시/도 */}
-        <div className="chips">
+      {/* 운동: 한 줄 (넘치면 가로 스크롤) */}
+      <div className="chips place-row" role="group" aria-label="운동">
+        {recommendations.map((r) => (
           <button
+            key={r.name}
             type="button"
             className="seg"
-            style={chip(loc.id === "me")}
-            onClick={pickMyLocation}
+            style={chip(selected === r.name)}
+            onClick={() => setSelected(r.name)}
+            aria-pressed={selected === r.name}
           >
-            📍 내 위치
+            {EXERCISE_EMOJI[r.name]} {r.name}
           </button>
-          {REGIONS.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              className="seg"
-              style={chip(loc.id !== "me" && regionId === r.id)}
-              onClick={() => pickRegion(r)}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-        {/* 2단계: 서울 하위 구 (오행 추천 ✨ 먼저). 선택한 운동이 없는 구는 숨김 */}
-        {subRow && subRow.list.some((s) => !availSubs || availSubs.has(s.id)) && (
-          <div
-            className="chips"
-            style={{
-              marginTop: 8,
-              padding: 10,
-              border: "1px solid var(--line)",
-              borderRadius: 12,
-            }}
-          >
-            {subRow.list
-              .filter((s) => !availSubs || availSubs.has(s.id))
-              .map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className="seg"
-                style={chip(loc.id === s.id)}
-                onClick={() => setLoc(subToLoc(s))}
-              >
-                {subRow.recoIds.has(s.id) ? `✨ ${s.label}` : s.label}
-              </button>
-            ))}
-          </div>
-        )}
-        <p className="muted" style={{ fontSize: 12, marginTop: 6 }}>
-          ‘내 위치’는 가까운 스튜디오를 찾는 데만 쓰여요. 위치 정보는 저장하거나
-          수집하지 않아요.
-        </p>
-        {locError && (
-          <p className="muted" style={{ fontSize: 12, marginTop: 6 }}>
-            {locError}
-          </p>
+        ))}
+      </div>
+
+      {/* 지역: 지금 고른 곳만 보여주고, 누르면 바텀시트 */}
+      <div className="place-loc-row">
+        <button type="button" className="place-loc-btn" onClick={() => setSheetOpen(true)} aria-haspopup="dialog">
+          📍 {locLabel} <span aria-hidden>▾</span>
+        </button>
+        {showFillBadge && (
+          <span className="place-fill-badge">
+            ✨ {fill.map((o) => OHAENG_WORD[o]).join("·")} 기운 동네 우선
+          </span>
         )}
       </div>
 
-      {/* 추천 근거 문구는 서울 구 오행 기준 — 서울을 골랐을 때만 노출 */}
-      {fill.length > 0 && regionId === "seoul" && loc.id !== "me" && (
-        <p className="muted" style={{ fontSize: 13, margin: "0 0 10px" }}>
-          {fill.map((o) => `${o}(${OHAENG_LABEL[o]})`).join(" · ")} 기운을 채우려고{" "}
-          {fill
-            .map((o) => districtsOf(o).slice(0, 4).join("·"))
-            .join(" / ")}
-          {fill.includes("수") && ", 한강·호수 근처"}
-          {fill.includes("목") && ", 공원·숲 근처"} 스튜디오를 먼저 골랐어요.
-        </p>
-      )}
-
-      {mapOk ? (
-        <div className="studio-map-wrap" aria-busy={loading}>
+      <div className="studio-map-wrap" aria-busy={loading}>
+        {mapOk ? (
           <StudioMap
             center={loc}
             studios={studios ?? []}
@@ -274,44 +276,24 @@ export default function PlaceCTA({
             onSelect={onSelect}
             onUnavailable={onMapUnavailable}
           />
-          {(() => {
-            const s = studios?.find((x) => x.slug === picked);
-            if (!s) return null;
-            return (
-              <div className="studio-map-card">
-                <StudioCard s={s} />
-              </div>
-            );
-          })()}
-          {studios && studios.length === 0 && !loading && (
-            <div className="studio-map-empty">
-              {loc.label} 근처엔 아직 {selected} 스튜디오가 없어요.
+        ) : (
+          <SchematicMap center={loc} studios={studios ?? []} selected={picked} onSelect={onSelect} />
+        )}
+        {studios && studios.length === 0 && !loading && (
+          <div className="studio-map-empty">
+            {loc.label} 근처엔 아직 {selected} 스튜디오가 없어요. 다른 지역이나 운동을 골라보세요.
+          </div>
+        )}
+      </div>
+
+      {/* 스튜디오: 가로로 넘기는 카드 — 넘기면 지도 핀도 같이 바뀜 */}
+      {studios && studios.length > 0 && (
+        <div className="studio-rail" ref={railRef} onScroll={onRailScroll}>
+          {studios.map((s) => (
+            <div key={s.slug} className={`studio-rail-item${s.slug === picked ? " is-picked" : ""}`}>
+              <StudioCard s={s} />
             </div>
-          )}
-        </div>
-      ) : (
-        <div className="studio-map-wrap" aria-busy={loading}>
-          <SchematicMap
-            center={loc}
-            studios={studios ?? []}
-            selected={picked}
-            onSelect={onSelect}
-          />
-          {(() => {
-            const s = studios?.find((x) => x.slug === picked);
-            if (!s) return null;
-            return (
-              <div className="studio-map-card">
-                <StudioCard s={s} />
-              </div>
-            );
-          })()}
-          {studios && studios.length === 0 && !loading && (
-            <div className="studio-map-empty">
-              {loc.label} 근처엔 아직 {selected} 스튜디오가 없어요. 다른 지역이나
-              운동을 골라보세요.
-            </div>
-          )}
+          ))}
         </div>
       )}
 
@@ -324,9 +306,67 @@ export default function PlaceCTA({
           오붓 지도에서 {selected} 더 보기
         </button>
       </div>
-      <p className="muted" style={{ fontSize: 12, marginTop: 10 }}>
-        오붓패스 하나로 여러 스튜디오를 번갈아 다녀볼 수도 있어요.
-      </p>
+
+      {sheetOpen && (
+        <div className="place-sheet-backdrop" onClick={() => setSheetOpen(false)}>
+          <div
+            className="place-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="지역 선택"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="place-sheet-head">
+              <b>지역 선택</b>
+              <button type="button" className="place-sheet-close" onClick={() => setSheetOpen(false)} aria-label="닫기">
+                ✕
+              </button>
+            </div>
+
+            <button type="button" className="seg place-me" style={chip(loc.id === "me")} onClick={pickMyLocation}>
+              📍 내 위치에서 찾기
+            </button>
+            <p className="muted place-note">
+              ‘내 위치’는 가까운 스튜디오를 찾는 데만 쓰여요. 위치 정보는 저장하거나 수집하지 않아요.
+            </p>
+            {locError && <p className="muted place-note">{locError}</p>}
+
+            <div className="chips">
+              {REGIONS.map((r) => (
+                <button
+                  key={r.id}
+                  type="button"
+                  className="seg"
+                  style={chip(loc.id !== "me" && regionId === r.id)}
+                  onClick={() => pickRegion(r)}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+
+            {/* 서울 하위 동네 (✨ 기운 맞는 동네 먼저). 선택한 운동이 없는 동네는 숨김 */}
+            {visibleSubs.length > 0 && (
+              <div className="chips place-subs">
+                {visibleSubs.map((x) => (
+                  <button
+                    key={x.id}
+                    type="button"
+                    className="seg"
+                    style={chip(loc.id === x.id)}
+                    onClick={() => {
+                      setLoc(subToLoc(x));
+                      setSheetOpen(false);
+                    }}
+                  >
+                    {subRow?.recoIds.has(x.id) ? `✨ ${x.label}` : x.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -347,7 +387,6 @@ function StudioCard({ s }: { s: Studio }) {
         ) : (
           <div className="studio-noimg" aria-hidden />
         )}
-        {s.passType && <span className="studio-pass">PASS</span>}
       </div>
       <div className="studio-info">
         <div className="studio-title">{s.title}</div>
