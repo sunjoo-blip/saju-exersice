@@ -89,11 +89,13 @@ export default function PlaceCTA({
 
   function pickRegion(r: Region) {
     setRegionId(r.id);
-    // 하위 지역이 있으면 기운 맞는 첫 동네(없으면 "○○ 전체")를 바로 골라 둠
+    // 하위 지역이 있으면 기운 맞는 첫 동네(없으면 첫 동네)를 바로 골라 둠
     const reco = r.subs?.find(
       (x) => x.districts.length > 0 && areaOhaeng(x.lat, x.lng, x.districts).some((o) => fill.includes(o)),
     );
-    setLoc(r.subs ? subToLoc(reco ?? r.subs[0]) : { id: r.id, label: r.label, lat: r.lat, lng: r.lng });
+    const firstReal = r.subs?.find((x) => x.districts.length > 0);
+    const sub = reco ?? firstReal ?? r.subs?.[0];
+    setLoc(sub ? subToLoc(sub) : { id: r.id, label: r.label, lat: r.lat, lng: r.lng });
     if (!r.subs) setSheetOpen(false); // 하위 지역이 없으면 바로 닫기 (서울은 동네까지 고르게 둠)
   }
   const [studios, setStudios] = useState<Studio[] | null>(null);
@@ -235,7 +237,9 @@ export default function PlaceCTA({
   // 기운 맞는 동네 우선 배지 — 서울 추천 동네를 골랐을 때만
   const showFillBadge =
     fill.length > 0 && loc.id !== "me" && !!subRow?.recoIds.has(loc.id);
-  const visibleSubs = subRow?.list.filter((x) => !availSubs || availSubs.has(x.id)) ?? [];
+  // "서울 전체"·"경기 전체" 칩은 숨김 — 동네를 바로 고르게
+  const visibleSubs =
+    subRow?.list.filter((x) => x.districts.length > 0 && (!availSubs || availSubs.has(x.id))) ?? [];
 
   return (
     <div className="card place-cta">
