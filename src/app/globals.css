@@ -2278,3 +2278,7 @@ html .section-label .sec-lock {
   border: 1px solid var(--card-border); box-shadow: 0 2px 8px rgba(0,0,0,.08);
   font: 700 12px "Noto Sans KR", sans-serif; padding: 5px 11px;
 }
+/* "?" 버튼 작게 (터치 영역은 ::before 로 넓게 유지) */
+.ex-help { margin-left: 4px; }
+.ex-help-btn { width: 16px; height: 16px; border-width: 1.2px; font-size: 10px; line-height: 16px; padding-bottom: 0; }
+.ex-help-btn::before { inset: -14px; }

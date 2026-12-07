@@ -49,11 +49,14 @@ export function hasScene(name: string, exercise?: string): boolean {
 }
 
 /** 이미지 경로. 장면이 없으면 기본 포즈. */
+/** 캐릭터 그림을 다시 뽑으면 올려주세요 — 같은 파일 이름이라 브라우저·CDN 캐시가 옛 그림을 보여주는 걸 막아요 */
+const ASSET_VERSION = "20261207";
+
 export function characterSrc(name: string, exercise?: string, animated = true): string | null {
   const key = ANIMAL_KEY[name];
   if (!key) return null;
   const slug = hasScene(name, exercise) ? EXERCISE_SLUG[exercise as Exercise] : "idle";
-  return `/characters/${key}/${slug}.${animated ? "webp" : "png"}`;
+  return `/characters/${key}/${slug}.${animated ? "webp" : "png"}?v=${ASSET_VERSION}`;
 }
 
 export default function Character({
