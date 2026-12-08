@@ -1,6 +1,7 @@
 // 운동팔자 2027 신년 에디션 · 공통 장식 컴포넌트
 // (handoff/components/Ornaments.tsx 기반) 모두 직접 그린 SVG라 외부 에셋 없이 쓸 수 있어요. 색은 tokens.css 변수를 씁니다.
 import type { CSSProperties, ReactNode } from "react";
+import { characterAsset, CHARACTER_FROM_CDN } from "./Character";
 
 /* ── 네잎클로버 (하트 잎 4장) ─────────────────────────────
    동그라미 4개로 그린 클로버는 환공포증 피드백이 있어 쓰지 않아요. */
@@ -93,7 +94,7 @@ export function WalkingAnimals({ top }: { top?: number }) {
     <div aria-hidden="true" className="ny-walk-row" style={{ position: "absolute", left: 0, right: 0, top, height: 76, overflow: "hidden" }}>
       <div className="walk" style={{ paddingTop: 6 }}>
         {row.map((a, i) => (
-          <img key={i} className="bob" src={`/characters/${a}/idle.png`} alt=""
+          <img key={i} className="bob" src={characterAsset(a, "idle", "png")} crossOrigin={CHARACTER_FROM_CDN ? "anonymous" : undefined} alt=""
             style={{ width: 58, height: 58, objectFit: "contain", animationDelay: `-${(i % 4) * 0.15}s` }} />
         ))}
       </div>

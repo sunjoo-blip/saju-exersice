@@ -48,15 +48,28 @@ export function hasScene(name: string, exercise?: string): boolean {
   return !!key && !!slug;
 }
 
-/** 이미지 경로. 장면이 없으면 기본 포즈. */
-/** 캐릭터 그림을 다시 뽑으면 올려주세요 — 같은 파일 이름이라 브라우저·CDN 캐시가 옛 그림을 보여주는 걸 막아요 */
-const ASSET_VERSION = "20261208";
+/** 캐릭터 그림을 다시 뽑으면 올려주세요 — CDN 에선 이 값이 폴더 이름이 돼서 옛 그림 캐시와 안 섞여요.
+ *  올릴 때: scripts/upload-characters.sh (이 값을 읽어서 같은 폴더로 업로드) */
+export const ASSET_VERSION = "20261208";
 
+/** 설정하면 S3/CloudFront 에서 그림을 가져옴. 비우면 public/characters (로컬 개발용)
+ *  예) NEXT_PUBLIC_CHARACTER_CDN=https://dxxxx.cloudfront.net/saju/characters */
+const CDN = (process.env.NEXT_PUBLIC_CHARACTER_CDN || "").replace(/\/+$/, "");
+export const CHARACTER_FROM_CDN = Boolean(CDN);
+
+/** 동물키/슬러그/확장자 → 실제 URL */
+export function characterAsset(animalKey: string, slug: string, ext: "webp" | "png"): string {
+  return CDN
+    ? `${CDN}/${ASSET_VERSION}/${animalKey}/${slug}.${ext}`
+    : `/characters/${animalKey}/${slug}.${ext}?v=${ASSET_VERSION}`;
+}
+
+/** 이미지 경로. 장면이 없으면 기본 포즈. */
 export function characterSrc(name: string, exercise?: string, animated = true): string | null {
   const key = ANIMAL_KEY[name];
   if (!key) return null;
   const slug = hasScene(name, exercise) ? EXERCISE_SLUG[exercise as Exercise] : "idle";
-  return `/characters/${key}/${slug}.${animated ? "webp" : "png"}?v=${ASSET_VERSION}`;
+  return characterAsset(key, slug, animated ? "webp" : "png");
 }
 
 export default function Character({
@@ -84,6 +97,8 @@ export default function Character({
       width={size}
       height={size}
       draggable={false}
+      // 공유 이미지 저장(html-to-image)이 CDN 그림을 캔버스에 그리려면 CORS 요청이어야 함
+      crossOrigin={CHARACTER_FROM_CDN ? "anonymous" : undefined}
     />
   );
 }
