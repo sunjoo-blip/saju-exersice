@@ -2290,3 +2290,15 @@ html .section-label .sec-lock {
 .ex-help-btn { width: 16px; height: 16px; border-width: 1.2px; font-size: 10px; line-height: 16px; padding-bottom: 0; }
 .ex-help-btn::before { inset: -14px; }
 .place-sheet .place-reco-note { margin: 0 0 -4px; color: var(--green-600); font-weight: 700; }
+
+/* 오행 한자 배지 (추천 동네 표시: ✨ 대신 木·火·土·金·水) */
+.oh-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 50%; margin-right: 5px;
+  font: 700 11px/1 "Noto Serif KR", "Noto Sans KR", serif; color: #fff;
+  vertical-align: middle; position: relative; top: -1px; flex: none;
+}
+.oh-badge[data-o="토"], .oh-badge[data-o="금"] { color: #2b2622; }
+.oh-badge + .oh-badge { margin-left: -2px; }
+.place-fill-badge .oh-badge { width: 16px; height: 16px; font-size: 10px; margin-right: 3px; }
+.place-reco-note .oh-badge { width: 16px; height: 16px; font-size: 10px; margin-right: 3px; }

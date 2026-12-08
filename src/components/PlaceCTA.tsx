@@ -21,6 +21,17 @@ import SchematicMap from "./SchematicMap";
 import { areaOhaeng } from "@/lib/studios/ohaengPlaces";
 
 const OHAENG_WORD: Record<Ohaeng, string> = { 목: "나무", 화: "불", 토: "흙", 금: "쇠", 수: "물" };
+const OHAENG_HANJA: Record<Ohaeng, string> = { 목: "木", 화: "火", 토: "土", 금: "金", 수: "水" };
+const OHAENG_VAR: Record<Ohaeng, string> = { 목: "mok", 화: "hwa", 토: "to", 금: "geum", 수: "su" };
+
+/** 오행 한자 동그라미 배지 (木·火·土·金·水) — 추천 동네 표시 */
+function OhBadge({ o }: { o: Ohaeng }) {
+  return (
+    <span className="oh-badge" data-o={o} style={{ background: `var(--ohaeng-${OHAENG_VAR[o]})` }} aria-label={`${OHAENG_WORD[o]} 기운`}>
+      {OHAENG_HANJA[o]}
+    </span>
+  );
+}
 
 const OBUD_URL = process.env.NEXT_PUBLIC_OBUD_URL || "https://www.obud.co";
 
@@ -50,17 +61,22 @@ export default function PlaceCTA({
   const [regionId, setRegionId] = useState("seoul");
   const [loc, setLoc] = useState<Loc>(() => subToLoc(SEOUL_SUBS[0])); // 서울 전체
 
-  // 선택한 시/도의 하위 지역 — 보완 오행 맞는 곳을 앞으로 정렬 + ✨ 강조 (서울·경기)
+  // 선택한 시/도의 하위 지역 — 보완 오행 맞는 곳을 앞으로 정렬 + 오행 한자 배지 (서울·경기)
   const subRow = useMemo(() => {
     const r = REGIONS.find((x) => x.id === regionId);
     if (!r?.subs) return null;
-    const isReco = (s: SubArea) =>
-      s.districts.length > 0 &&
-      areaOhaeng(s.lat, s.lng, s.districts).some((o) => fill.includes(o));
+    // 이 동네가 채워주는 (내게 부족한) 오행
+    const match = (s: SubArea): Ohaeng[] =>
+      s.districts.length > 0 ? areaOhaeng(s.lat, s.lng, s.districts).filter((o) => fill.includes(o)) : [];
+    const isReco = (s: SubArea) => match(s).length > 0;
     const all = r.subs.filter((s) => s.districts.length === 0); // 서울 전체
     const reco = r.subs.filter(isReco);
     const rest = r.subs.filter((s) => s.districts.length > 0 && !isReco(s));
-    return { list: [...all, ...reco, ...rest], recoIds: new Set(reco.map((s) => s.id)) };
+    return {
+      list: [...all, ...reco, ...rest],
+      recoIds: new Set(reco.map((s) => s.id)),
+      recoOh: new Map(reco.map((s) => [s.id, match(s)])),
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [regionId, fill.join(",")]);
 
@@ -290,7 +306,7 @@ export default function PlaceCTA({
         </button>
         {showFillBadge && (
           <span className="place-fill-badge">
-            ✨ {fill.map((o) => OHAENG_WORD[o]).join("·")} 기운 동네 우선
+            {fill.map((o) => <OhBadge key={o} o={o} />)} {fill.map((o) => OHAENG_WORD[o]).join("·")} 기운 동네 우선
           </span>
         )}
       </div>
@@ -376,7 +392,8 @@ export default function PlaceCTA({
             {/* 서울 하위 동네 (✨ 기운 맞는 동네 먼저). 선택한 운동이 없는 동네는 숨김 */}
             {visibleSubs.some((x) => subRow?.recoIds.has(x.id)) && (
               <p className="muted place-note place-reco-note">
-                ✨ 표시는 내 사주에 부족한 오행을 채워주는 추천 지역이에요.
+                {fill.map((o) => <OhBadge key={o} o={o} />)} 표시는 내 사주에 부족한{" "}
+                {fill.map((o) => OHAENG_WORD[o]).join("·")} 기운을 채워주는 추천 동네예요.
               </p>
             )}
             {visibleSubs.length > 0 && (
@@ -392,7 +409,8 @@ export default function PlaceCTA({
                       setSheetOpen(false);
                     }}
                   >
-                    {subRow?.recoIds.has(x.id) ? `✨ ${x.label}` : x.label}
+                    {subRow?.recoOh.get(x.id)?.map((o) => <OhBadge key={o} o={o} />)}
+                    {x.label}
                   </button>
                 ))}
               </div>
