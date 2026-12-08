@@ -5,8 +5,8 @@ import { toPng } from "html-to-image";
 import type { Recommendation } from "@/lib/ai/schema";
 import type { SajuSuccess } from "@/lib/types";
 import { OHAENG_META, type Ohaeng } from "@/lib/saju/constants";
-import { EXERCISE_EMOJI, OHAENG_FILL_HINT } from "@/lib/exercise/catalog";
-import { fillTargets } from "@/lib/exercise/pick";
+import { EXERCISE_EMOJI, fillHintSentence } from "@/lib/exercise/catalog";
+import { fillMode, fillTargets } from "@/lib/exercise/pick";
 import OhaengBars from "./OhaengBars";
 import PlaceCTA from "./PlaceCTA";
 import ExerciseHelp from "./ExerciseHelp";
@@ -166,7 +166,8 @@ export default function ResultView({
   const [unlocked, setUnlocked] = useState(initialUnlocked);
   const dominant = saju.ohaeng.dominant;
   const isMissing = saju.ohaeng.missing.length > 0;
-  // 비어 있는 오행이 있으면 그걸 전부, 골고루면 가장 강한 오행의 상생 1개 (예: 금 → 수)
+  // 빈 오행이 있으면 그걸 전부 / 최다 오행이 동점이면 가장 적은 오행들 / 아니면 가장 강한 오행의 상생 1개 (예: 금 → 수)
+  const mode = fillMode(saju.ohaeng);
   const targets = fillTargets(saju.ohaeng);
 
   async function renderCard(): Promise<string> {
@@ -189,7 +190,7 @@ export default function ResultView({
     setSaving(true);
     try {
       const link = document.createElement("a");
-      link.download = `운동팔자_행운부적_${rec.typeName}.png`;
+      link.download = `운동사주_행운부적_${rec.typeName}.png`;
       link.href = await renderCard();
       link.click();
     } catch {
@@ -386,10 +387,12 @@ export default function ResultView({
         {/* 한 칸 구성: 오행 막대 → 한 줄 풀이 → 인트로(닉네임 + 볼드 요약 + TOP3 안내) */}
         <OhaengBars counts={saju.ohaeng.counts} total={saju.ohaeng.total} />
         <p className="ny-ohaeng-note">
-          {isMissing
-            ? `${targets.map((o) => `${OHAENG_WORD[o]}`).join("·")} 기운이 적어요.`
-            : `${OHAENG_WORD[dominant]} 기운이 가장 강해서, ${OHAENG_WORD[targets[0]]} 기운으로 흘려보내면 균형이 잡혀요.`}{" "}
-          {targets.map((o) => `${OHAENG_FILL_HINT[o]} 운동으로 채워보세요.`).join(" ")}
+          {mode === "missing"
+            ? `${targets.map((o) => OHAENG_WORD[o]).join("·")} 기운이 적어요.`
+            : mode === "low"
+              ? `${targets.map((o) => OHAENG_WORD[o]).join("·")} 기운이 상대적으로 적어요.`
+              : `${OHAENG_WORD[dominant]} 기운이 가장 강해서, ${OHAENG_WORD[targets[0]]} 기운으로 흘려보내면 균형이 잡혀요.`}{" "}
+          {fillHintSentence(targets)}
         </p>
         <div className="ny-intro-box">
           {rec ? (
@@ -605,7 +608,7 @@ export default function ResultView({
                   </p>
                   <div className="ny-cap-foot">
                     <div>
-                      <b>obud 운동팔자</b>
+                      <b>obud 운동사주</b>
                       <span>나는 무슨 동물일까?</span>
                     </div>
                     <ObudSeal size={48} fontSize={15} />
@@ -641,7 +644,7 @@ export default function ResultView({
       )}
 
       <p className="disclaimer">
-        운동팔자는 명리학 기반 엔터테인먼트 콘텐츠예요. 과학적 진단이나 의학적
+        운동사주는 명리학 기반 엔터테인먼트 콘텐츠예요. 과학적 진단이나 의학적
         조언이 아니며, 재미로 즐겨 주세요.
       </p>
     </div>

@@ -1,4 +1,4 @@
-// 운동팔자 2027 신년 에디션 · 공통 장식 컴포넌트
+// 운동사주 2027 신년 에디션 · 공통 장식 컴포넌트
 // (handoff/components/Ornaments.tsx 기반) 모두 직접 그린 SVG라 외부 에셋 없이 쓸 수 있어요. 색은 tokens.css 변수를 씁니다.
 import type { CSSProperties, ReactNode } from "react";
 import { characterAsset, CHARACTER_FROM_CDN } from "./Character";

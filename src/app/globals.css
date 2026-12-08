@@ -1,5 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,600;1,700&family=Nunito:wght@800;900&family=Jua&display=swap");
-/* 운동팔자 디자인 시스템
+/* 운동사주 디자인 시스템
    신비로운 동양 명리학 분위기 + 차분하고 감각적인 에디토리얼 (명세 F1/F5) */
 
 :root {
@@ -1457,7 +1457,9 @@ body { background: var(--cream); color: var(--ink); }
   font-size: 34px;
   overflow: hidden;
 }
-.reco-thumb .toy-char { width: 135%; max-width: none; }
+/* 확대(135%)하면 장면 절반가량이 가장자리에서 잘려서(플라잉 요가 천, 발레 머리 등) 상자를 키우고 확대는 없앰 */
+.reco-thumb { width: 96px; height: 96px; }
+.reco-thumb .toy-char { width: 100%; height: auto; max-width: none; }
 .reco-rank {
   font: 900 13px "Nunito", sans-serif;
   font-style: normal;

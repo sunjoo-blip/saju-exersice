@@ -2,7 +2,7 @@
   "name": "unwoonpalja",
   "version": "0.1.0",
   "private": true,
-  "description": "운동팔자 — 사주 기반 운동 추천 바이럴 웹서비스 MVP",
+  "description": "운동사주 — 사주 기반 운동 추천 바이럴 웹서비스 MVP",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

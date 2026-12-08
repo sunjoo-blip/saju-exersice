@@ -91,6 +91,23 @@ export const OHAENG_FILL_HINT: Record<Ohaeng, string> = {
   수: "흐르듯 부드러운 움직임으로 유연함의 기운을 채우는",
 };
 
+/** 여러 기운을 한 문장으로 묶을 때 쓰는 짧은 표현 — [이어질 때(~고), 끝날 때(~는)] */
+const OHAENG_FILL_SHORT: Record<Ohaeng, [string, string]> = {
+  목: ["몸을 길게 늘이고", "몸을 길게 늘이는"],
+  화: ["심박을 올리고", "심박을 올리는"],
+  토: ["중심을 잡고", "중심을 잡는"],
+  금: ["근력을 키우고", "근력을 키우는"],
+  수: ["부드럽게 흐르고", "부드럽게 흐르는"],
+};
+
+/** "…운동으로 채워보세요." 한 문장. 기운이 여러 개면 하나로 묶어 반복을 피함 */
+export function fillHintSentence(targets: Ohaeng[]): string {
+  if (targets.length === 0) return "";
+  if (targets.length === 1) return `${OHAENG_FILL_HINT[targets[0]]} 운동으로 채워보세요.`;
+  const parts = targets.map((o, i) => OHAENG_FILL_SHORT[o][i === targets.length - 1 ? 1 : 0]);
+  return `${parts.join(", ")} 운동으로 채워보세요.`;
+}
+
 /** 신살 성향 운동 — 보조 추천 근거 */
 export const SINSAL_EXERCISES: Record<string, Exercise[]> = {
   역마살: ["바레", "클라이밍", "스피닝", "하이록스 공식"],

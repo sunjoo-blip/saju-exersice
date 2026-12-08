@@ -14,10 +14,10 @@ export const metadata: Metadata = {
     title,
     description,
     url: siteUrl,
-    siteName: "운동팔자",
+    siteName: "운동사주",
     locale: "ko_KR",
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "운동팔자" }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "운동사주" }],
   },
   twitter: {
     card: "summary_large_image",

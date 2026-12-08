@@ -13,7 +13,7 @@ import {
   SINSAL_EXERCISES,
   SINSAL_HINT,
 } from "../exercise/catalog";
-import { fillTargets } from "../exercise/pick";
+import { fillTargets, topOhaeng } from "../exercise/pick";
 import { iljuType } from "../saju/iljuTypes";
 
 /** 추천 가능한 운동 목록 (프롬프트 주입용 문자열) */
@@ -66,9 +66,9 @@ export function serializeFacts(saju: SajuResult): string {
     "",
     "### 오행 분포",
     `- 개수: ${ohaengLine}`,
-    `- 가장 강한 오행: ${describeOhaeng(saju.ohaeng.dominant)}`,
+    `- 가장 강한 오행: ${topOhaeng(saju.ohaeng).map(describeOhaeng).join(", ")}${topOhaeng(saju.ohaeng).length > 1 ? " (동점)" : ""}`,
     `- 없는 오행: ${saju.ohaeng.missing.length ? saju.ohaeng.missing.join(", ") : "없음"}`,
-    `- 보완 오행(비어 있으면 그 기운, 골고루면 가장 강한 오행을 상생으로 흘려보낼 기운): ${fillTargets(
+    `- 보완 오행(비어 있으면 그 기운, 가장 강한 오행이 동점이면 가장 적은 기운, 그 외엔 가장 강한 오행을 상생으로 흘려보낼 기운): ${fillTargets(
       saju.ohaeng,
     )
       .map((o) => `${describeOhaeng(o)} → ${OHAENG_FILL_HINT[o]} 운동`)
@@ -81,7 +81,7 @@ export function serializeFacts(saju: SajuResult): string {
   ].join("\n");
 }
 
-export const SYSTEM_PROMPT = `당신은 "운동팔자" 서비스의 콘텐츠 작가입니다.
+export const SYSTEM_PROMPT = `당신은 "운동사주" 서비스의 콘텐츠 작가입니다.
 명리학 기반 엔터테인먼트 콘텐츠를 재미있고 감각적인 한국어로 작성합니다.
 
 반드시 지켜야 할 규칙:
@@ -112,7 +112,7 @@ export function buildUserPrompt(saju: SajuResult, nickname?: string): string {
 
 ${serializeFacts(saju)}
 ${fixed}
-위 사실을 바탕으로 "운동팔자" 결과를 생성하세요.
+위 사실을 바탕으로 "운동사주" 결과를 생성하세요.
 - typeName: 위트있는 운동 성향 유형명 (예: "역마의 질주러", "화개의 몰입러")
 - intro: 이 사람의 사주에서 가장 눈에 띄는 점 하나를 짚는 요약 2문장 (해요체, 합쳐서 70자 안팎). 예: "불 기운이 두 번 겹친 사주예요. 에너지를 밖으로 쏟아내야 컨디션이 살아나요." 호칭·이름·인사로 시작하지 말 것, "TOP3를 알려줄게요" 같은 안내 문구나 결과지 목차를 붙이지 말 것 (화면에서 "OO님, {intro}" 형태로 닉네임 뒤에 붙임)
 - oneLiner: 한 줄 요약

@@ -91,7 +91,7 @@ export default function InputForm({ onSubmit, onBack, blockedMessage }: Props) {
           </svg>
           뒤로
         </button>
-        <span className="ny-topbar-brand">obud 운동팔자</span>
+        <span className="ny-topbar-brand">obud 운동사주</span>
       </div>
 
       <div className="ny-input-hero">
