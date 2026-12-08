@@ -7,7 +7,7 @@
  * - 키가 없거나 로드에 실패하면 onUnavailable 을 불러 목록 UI 로 대체합니다.
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Studio } from "@/lib/studios/areas";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -73,6 +73,9 @@ export default function StudioMap({
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<any>(null);
   const markers = useRef<any[]>([]);
+  const [ready, setReady] = useState(false);
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
 
   // 지도 생성 (최초 1회)
   useEffect(() => {
@@ -87,6 +90,7 @@ export default function StudioMap({
           mapDataControl: false,
           logoControlOptions: { position: naver.maps.Position.BOTTOM_RIGHT },
         });
+        setReady(true);
       })
       .catch(() => !cancelled && onUnavailable());
     return () => {
@@ -95,22 +99,37 @@ export default function StudioMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 스튜디오/선택이 바뀌면 마커 다시 그림
+  // 스튜디오 목록이 바뀔 때만 마커를 새로 만듦
   useEffect(() => {
     const naver = window.naver;
     if (!naver?.maps || !map.current) return;
     markers.current.forEach((m) => m.setMap(null));
     markers.current = studios.map((s) => {
+      const on = s.slug === selectedRef.current;
       const m = new naver.maps.Marker({
         position: new naver.maps.LatLng(s.lat, s.lng),
         map: map.current,
-        icon: { content: pinHtml(s.title, s.slug === selected) },
-        zIndex: s.slug === selected ? 100 : 1,
+        icon: { content: pinHtml(s.title, on) },
+        zIndex: on ? 100 : 1,
       });
       naver.maps.Event.addListener(m, "click", () => onSelect(s.slug));
       return m;
     });
-  }, [studios, selected, onSelect]);
+  }, [ready, studios, onSelect]);
+
+  // 선택만 바뀌면 바뀐 핀 2개의 모양만 교체 (전체 다시 그리면 깜빡임)
+  const prevSelected = useRef<string | null>(null);
+  useEffect(() => {
+    const prev = prevSelected.current;
+    prevSelected.current = selected;
+    studios.forEach((s, i) => {
+      const m = markers.current[i];
+      if (!m || (s.slug !== selected && s.slug !== prev)) return;
+      const on = s.slug === selected;
+      m.setIcon({ content: pinHtml(s.title, on) });
+      m.setZIndex(on ? 100 : 1);
+    });
+  }, [selected, studios]);
 
   // 지역/결과가 바뀌면 화면 맞추기
   useEffect(() => {

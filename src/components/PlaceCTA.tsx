@@ -190,15 +190,29 @@ export default function PlaceCTA({
   // 스튜디오 카드 가로 넘기기 ↔ 지도 핀 동기화
   const railRef = useRef<HTMLDivElement>(null);
   const railScrolling = useRef(false);
+  // 핀을 눌러 카드로 자동 스크롤하는 동안엔 스크롤 위치로 선택을 바꾸지 않음 (중간 카드들이 잠깐씩 선택되며 깜빡이던 원인)
+  const autoScrolling = useRef(false);
+  const autoTimer = useRef<ReturnType<typeof setTimeout>>();
   function onRailScroll() {
+    if (autoScrolling.current) {
+      clearTimeout(autoTimer.current);
+      autoTimer.current = setTimeout(() => (autoScrolling.current = false), 120);
+      return;
+    }
     const el = railRef.current;
     if (!el || !studios?.length) return;
     const first = el.firstElementChild as HTMLElement | null;
     if (!first) return;
     const step = first.offsetWidth + 10;
-    const i = Math.max(0, Math.min(studios.length - 1, Math.round(el.scrollLeft / step)));
-    railScrolling.current = true;
-    if (studios[i].slug !== picked) setPicked(studios[i].slug);
+    // 마지막 카드는 끝까지 못 밀려서 반올림하면 앞 카드로 잡힘 → 끝에 닿으면 마지막 카드
+    const atEnd = el.scrollLeft >= el.scrollWidth - el.clientWidth - 2;
+    const i = atEnd
+      ? studios.length - 1
+      : Math.max(0, Math.min(studios.length - 1, Math.round(el.scrollLeft / step)));
+    if (studios[i].slug !== picked) {
+      railScrolling.current = true;
+      setPicked(studios[i].slug);
+    }
   }
   useEffect(() => {
     // 핀을 눌러 picked 가 바뀐 경우에만 해당 카드로 스크롤 (카드를 넘겨서 바뀐 경우는 그대로)
@@ -210,7 +224,13 @@ export default function PlaceCTA({
     const i = studios?.findIndex((x) => x.slug === picked) ?? -1;
     if (!el || i < 0) return;
     const card = el.children[i] as HTMLElement | undefined;
-    if (card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft, behavior: "smooth" });
+    if (!card) return;
+    const left = card.offsetLeft - el.offsetLeft;
+    if (Math.abs(el.scrollLeft - left) < 2) return;
+    autoScrolling.current = true;
+    clearTimeout(autoTimer.current);
+    autoTimer.current = setTimeout(() => (autoScrolling.current = false), 800);
+    el.scrollTo({ left, behavior: "smooth" });
   }, [picked, studios]);
 
   function open(url: string) {
