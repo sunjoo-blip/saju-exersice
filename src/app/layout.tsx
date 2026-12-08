@@ -3,7 +3,7 @@ import "./globals.css";
 import ThemeToggle from "@/components/ThemeToggle";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://obud-saju-exersice.vercel.app";
-const title = "운동팔자 — 내 사주에 맞는 운동이 따로 있다고?";
+const title = "내 사주에 맞는 운동이 따로 있다고?";
 const description = "태어난 날짜와 시간으로 알아보는 나의 운동 팔자. 사주로 보는 나의 운동 성향과 어울리는 운동 TOP 3.";
 
 export const metadata: Metadata = {

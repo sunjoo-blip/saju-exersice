@@ -605,7 +605,7 @@ export default function ResultView({
                   </p>
                   <div className="ny-cap-foot">
                     <div>
-                      <b>obud · 운동팔자</b>
+                      <b>obud 운동팔자</b>
                       <span>나는 무슨 동물일까?</span>
                     </div>
                     <ObudSeal size={48} fontSize={15} />
