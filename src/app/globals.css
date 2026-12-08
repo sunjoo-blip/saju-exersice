@@ -2256,6 +2256,13 @@ html:root:not(#_) .place-cta .place-row .seg { font-size: 14px; padding: 0 12px;
 .studio-rail-item:only-child { flex-basis: 100%; }
 .studio-rail-item .studio-card { height: 100%; background: var(--card); border: 1.5px solid var(--card-border); }
 .studio-rail-item.is-picked .studio-card { border-color: var(--green-600); }
+/* 긴 스튜디오 이름이 카드 가로를 밀어내지 않게: 카드 폭 고정, 넘치는 글자는 … */
+.studio-rail-item { min-width: 0; max-width: 100%; }
+.studio-rail-item .studio-card { width: 100%; min-width: 0; overflow: hidden; box-sizing: border-box; }
+.studio-rail-item .studio-info { flex: 1 1 auto; min-width: 0; }
+.studio-rail-item .studio-title,
+.studio-rail-item .studio-meta,
+.studio-rail-item .studio-ohaeng { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .place-sheet-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; justify-content: center; }
 .place-sheet {
   width: 100%; max-width: 520px; max-height: 80vh; overflow-y: auto;
