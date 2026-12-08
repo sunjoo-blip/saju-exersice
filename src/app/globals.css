@@ -1308,7 +1308,7 @@ body { background: var(--cream); color: var(--ink); }
 /* 캐릭터 이미지 */
 .toy-char {
   display: block;
-  image-rendering: pixelated;
+  image-rendering: auto; /* 그림을 고해상도(480px·안티에일리어싱)로 다시 뽑아서 픽셀 확대 대신 부드럽게 */
   max-width: 100%;
   height: auto;
   user-select: none;
@@ -2282,3 +2282,4 @@ html .section-label .sec-lock {
 .ex-help { margin-left: 4px; }
 .ex-help-btn { width: 16px; height: 16px; border-width: 1.2px; font-size: 10px; line-height: 16px; padding-bottom: 0; }
 .ex-help-btn::before { inset: -14px; }
+.place-sheet .place-reco-note { margin: 0 0 -4px; color: var(--green-600); font-weight: 700; }

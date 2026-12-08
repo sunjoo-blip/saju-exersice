@@ -354,6 +354,11 @@ export default function PlaceCTA({
             </div>
 
             {/* 서울 하위 동네 (✨ 기운 맞는 동네 먼저). 선택한 운동이 없는 동네는 숨김 */}
+            {visibleSubs.some((x) => subRow?.recoIds.has(x.id)) && (
+              <p className="muted place-note place-reco-note">
+                ✨ 표시는 내 사주에 부족한 오행을 채워주는 추천 지역이에요.
+              </p>
+            )}
             {visibleSubs.length > 0 && (
               <div className="chips place-subs">
                 {visibleSubs.map((x) => (
