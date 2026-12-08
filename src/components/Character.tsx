@@ -8,6 +8,7 @@
  */
 
 import type { Exercise } from "@/lib/exercise/catalog";
+import { THUMB_FIT } from "@/lib/exercise/thumbFit";
 
 export const ANIMAL_KEY: Record<string, string> = {
   기린: "giraffe",
@@ -72,18 +73,31 @@ export function characterSrc(name: string, exercise?: string, animated = true): 
   return characterAsset(key, slug, animated ? "webp" : "png");
 }
 
+/** TOP3 썸네일용: 장면별로 잘리지 않는 만큼 확대·가운데 정렬하는 스타일 */
+export function thumbFitStyle(name: string, exercise?: string): React.CSSProperties | undefined {
+  const key = ANIMAL_KEY[name];
+  if (!key) return undefined;
+  const slug = hasScene(name, exercise) ? EXERCISE_SLUG[exercise as Exercise] : "idle";
+  const fit = THUMB_FIT[`${key}/${slug}`];
+  if (!fit) return undefined;
+  const [s, dx, dy] = fit;
+  return { width: `${s * 100}%`, transform: `translate(${dx}%, ${dy}%)` };
+}
+
 export default function Character({
   name,
   exercise,
   size = 240,
   animated = true,
   className,
+  style,
 }: {
   name: string;
   exercise?: string;
   size?: number;
   animated?: boolean;
   className?: string;
+  style?: React.CSSProperties;
 }) {
   const src = characterSrc(name, exercise, animated);
   if (!src) return null;
@@ -92,6 +106,7 @@ export default function Character({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       className={`toy-char${animated ? "" : " toy-still"}${className ? ` ${className}` : ""}`}
+      style={style}
       src={src}
       alt={label}
       width={size}

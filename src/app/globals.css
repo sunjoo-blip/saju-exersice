@@ -1457,9 +1457,9 @@ body { background: var(--cream); color: var(--ink); }
   font-size: 34px;
   overflow: hidden;
 }
-/* 확대(135%)하면 장면 절반가량이 가장자리에서 잘려서(플라잉 요가 천, 발레 머리 등) 상자를 키우고 확대는 없앰 */
+/* 일괄 135% 확대는 장면 절반가량이 잘려서, 장면별로 잘리지 않는 만큼만 확대 (thumbFit.ts → 인라인 width/transform) */
 .reco-thumb { width: 96px; height: 96px; }
-.reco-thumb .toy-char { width: 100%; height: auto; max-width: none; }
+.reco-thumb .toy-char { width: 100%; height: auto; max-width: none; flex: none; }
 .reco-rank {
   font: 900 13px "Nunito", sans-serif;
   font-style: normal;

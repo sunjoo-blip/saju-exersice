@@ -10,7 +10,7 @@ import { fillMode, fillTargets } from "@/lib/exercise/pick";
 import OhaengBars from "./OhaengBars";
 import PlaceCTA from "./PlaceCTA";
 import ExerciseHelp from "./ExerciseHelp";
-import Character, { characterSrc, hasScene } from "./Character";
+import Character, { characterSrc, hasScene, thumbFitStyle } from "./Character";
 import { exerciseRarity } from "@/lib/saju/iljuTypes";
 import Brand from "./Brand";
 import { Clover, HangingPollock, ObudSeal, Ribbon } from "./Ornaments";
@@ -470,7 +470,7 @@ export default function ResultView({
                     {hidden ? (
                       <LockIcon size={22} />
                     ) : scene ? (
-                      <Character name={rec.character!} exercise={r.name} size={84} />
+                      <Character name={rec.character!} exercise={r.name} size={96} style={thumbFitStyle(rec.character!, r.name)} />
                     ) : (
                       EXERCISE_EMOJI[r.name]
                     )}
