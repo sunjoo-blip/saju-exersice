@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toPng } from "html-to-image";
 import type { Recommendation } from "@/lib/ai/schema";
 import type { SajuSuccess } from "@/lib/types";
@@ -11,7 +11,7 @@ import OhaengBars from "./OhaengBars";
 import PlaceCTA from "./PlaceCTA";
 import ExerciseHelp from "./ExerciseHelp";
 import Character, { characterSrc, hasScene, thumbFitStyle } from "./Character";
-import { exerciseRarity } from "@/lib/saju/iljuTypes";
+import { exerciseRarity, typeNameLines } from "@/lib/saju/iljuTypes";
 import Brand from "./Brand";
 import { Clover, HangingPollock, ObudSeal, Ribbon } from "./Ornaments";
 
@@ -354,7 +354,7 @@ export default function ResultView({
             )}
             {rec ? (
               <>
-                <h1 className="ny-type-name">{rec.typeName}</h1>
+                <h1 className="ny-type-name"><TypeName name={rec.typeName} fit /></h1>
                 <p className="ny-hook">{rec.oneLiner}</p>
               </>
             ) : (
@@ -565,8 +565,7 @@ export default function ResultView({
             )}
             <div className="ny-save-scale">
               <div ref={cardRef} className="ny-capture">
-                <Ribbon width={84} style={{ top: 2 }} />
-                <HangingPollock width={80} height={182} style={{ top: 0, right: 18 }} />
+                <Ribbon width={74} style={{ top: -6 }} />
                 <div className="ny-capture-frame">
                   <span className="ny-cap-to">2027 정미년 · {who}에게</span>
                   <h2 className="ny-cap-title">운동 행운부적</h2>
@@ -576,42 +575,38 @@ export default function ResultView({
                     <i />
                   </div>
                   <div className="ny-cap-art">
-                    <Clover size={132} color="#E4F2DC" />
+                    <Clover size={114} color="#E7F3E0" />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {rec.character && (
                       // 잠금 해제 후엔 1위 운동하는 장면, 잠금 상태(블러 미리보기)에선 기본 포즈
                       <img src={characterSrc(rec.character, locked ? undefined : recos[0]?.name, false) ?? ""} alt="" />
                     )}
                   </div>
-                  <p className="ny-cap-name">{rec.typeName}</p>
+                  <p className="ny-cap-name"><TypeName name={rec.typeName} /></p>
                   <span className="ny-cap-chip">
-                    {ilju}({iljuHanja}) 일주
+                    {ilju}({iljuHanja}) 일주 · {bornEls.map((o) => `${o}(${OHAENG_META[o].hanja})`).join(" + ")}
                   </span>
-                  <dl className="ny-cap-table">
-                    <div>
-                      <dt>타고난 기운</dt>
-                      <dd>{bornEls.map(elLabel).join(" + ")}</dd>
-                    </div>
-                    <div>
-                      <dt>채우면 좋은 기운</dt>
-                      <dd className={`ny-cap-fill ny-tx-${fillEl}`}>{elLabel(fillEl)}</dd>
-                    </div>
-                    <div>
-                      <dt>나랑 맞는 운동</dt>
-                      <dd>{locked ? "???" : (recos[0]?.name ?? "-")}</dd>
-                    </div>
-                  </dl>
-                  <p className="ny-cap-msg">
-                    {rec.oneLiner}
-                    <br />
-                    2027년엔 {OHAENG_WORD[fillEl]} 기운을 채워 균형을 잡아보세요.
-                  </p>
+                  {/* 확정 디자인 '리본 버전': 표 대신 '2027 행운 받는 법' 한 상자 */}
+                  <div className="ny-cap-luck">
+                    <span className="ny-cap-luck-head">
+                      <Clover size={14} color="#3E8A4C" />
+                      2027 행운 받는 법
+                    </span>
+                    <p className="ny-cap-luck-msg">
+                      부족한 <em>{elLabel(fillEl)} 기운</em>을 채우러
+                      <br />
+                      <em>오붓</em>에서 <em>{locked ? "???" : (recos[0]?.name ?? "").replace(/ 공식$/, "")}</em>에
+                      <br />
+                      도전해보는 건 어떨까요?
+                    </p>
+                    <span className="ny-cap-luck-note">오붓에서 할인쿠폰도 받을 수 있어요</span>
+                  </div>
                   <div className="ny-cap-foot">
                     <div>
                       <b>obud 운동사주</b>
                       <span>나는 무슨 동물일까?</span>
                     </div>
-                    <ObudSeal size={48} fontSize={15} />
+                    <ObudSeal size={46} fontSize={15} />
                   </div>
                 </div>
               </div>
@@ -648,5 +643,52 @@ export default function ResultView({
         조언이 아니며, 재미로 즐겨 주세요.
       </p>
     </div>
+  );
+}
+
+/** 유형명을 정해둔 위치에서 줄바꿈 (각 줄은 한 덩어리로 유지).
+ *  fit: 줄이 칸보다 길면 글자를 1px씩 줄여 맞춤(최소 minPx). 그래도 넘치면 그 줄 안에서만 줄바꿈 */
+function TypeName({ name, fit, minPx = 20 }: { name: string; fit?: boolean; minPx?: number }) {
+  const lines = typeNameLines(name);
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const box = ref.current?.parentElement;
+    if (!fit || !box) return;
+    box.style.fontSize = "";
+    const spans = Array.from(box.querySelectorAll<HTMLElement>(".type-line"));
+    const fits = () => {
+      spans.forEach((sp) => (sp.style.whiteSpace = "nowrap"));
+      // 제목이 글자 길이만큼 늘어나는 레이아웃이라, 부모 칸의 안쪽 폭과 비교
+      const pe = box.parentElement ?? box;
+      const pcs = getComputedStyle(pe);
+      const avail = pe.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight);
+      const ok = spans.every((sp) => sp.scrollWidth <= avail + 1);
+      spans.forEach((sp) => (sp.style.whiteSpace = ""));
+      return ok;
+    };
+    const run = () => {
+      box.style.fontSize = "";
+      let px = parseFloat(getComputedStyle(box).fontSize);
+      while (px > minPx && !fits()) {
+        px -= 1;
+        box.style.fontSize = `${px}px`;
+      }
+    };
+    run();
+    // 웹폰트(Jua)가 늦게 붙으면 글자 폭이 달라지니 폰트 로드 뒤 한 번 더
+    let alive = true;
+    document.fonts?.ready.then(() => alive && run());
+    return () => {
+      alive = false;
+    };
+  }, [name, fit, minPx]);
+  return (
+    <span ref={ref} style={{ display: "contents" }}>
+      {lines.map((l, i) => (
+        <span key={i} className="type-line">
+          {l}
+        </span>
+      ))}
+    </span>
   );
 }

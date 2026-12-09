@@ -2304,3 +2304,30 @@ html .section-label .sec-lock {
 .oh-badge + .oh-badge { margin-left: -2px; }
 .place-fill-badge .oh-badge { width: 16px; height: 16px; font-size: 10px; margin-right: 3px; }
 .place-reco-note .oh-badge { width: 16px; height: 16px; font-size: 10px; margin-right: 3px; }
+
+/* ── 05 저장 이미지: 확정 '리본 버전' (캔버스 F5Ribbon) ── */
+.ny-capture { background: #FFFDF2; }
+.ny-capture-frame { border-radius: 10px; padding: 54px 22px 20px; }
+.ny-cap-to { font-size: 12px; letter-spacing: 1px; color: #5E7A60; }
+.ny-cap-title { margin: 6px 0 0; font-size: 30px; letter-spacing: 3px; }
+.ny-cap-div { width: auto; gap: 8px; margin: 8px 0 0; }
+.ny-cap-div i { flex: none; width: 54px; }
+.ny-capture .ny-cap-art { width: 140px; height: 114px; margin: 2px 0 0; }
+.ny-capture .ny-cap-art img { width: 102px; height: 102px; transform: translate(-50%, -50%); }
+.ny-cap-name { margin: 6px 0 0; font-size: 17px; line-height: 1.3; }
+.ny-cap-chip { margin-top: 6px; padding: 4px 10px; font-size: 11px; }
+.ny-cap-luck {
+  margin-top: 16px; width: 100%; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 14px 12px 12px; background: #F6FAF1; border: 1.5px solid #CFE0C4; border-radius: 12px;
+}
+.ny-cap-luck-head { display: inline-flex; align-items: center; gap: 5px; font: 400 14px "Jua", sans-serif; color: #2F7A40; }
+.ny-cap-luck-msg { margin: 0; font: 400 16px/1.6 "Jua", sans-serif; color: #1E3A20; word-break: keep-all; }
+.ny-cap-luck-msg em { font-style: normal; color: #2F7A40; }
+.ny-cap-luck-note { font-size: 10px; color: #8A9E8B; }
+.ny-cap-foot { padding-top: 0; }
+.ny-cap-foot b { font-size: 12px; }
+.ny-cap-foot span { font-size: 10px; color: #5E7A60; }
+
+/* 유형명: 정해둔 위치에서 줄바꿈 (TYPE_NAME_LINES) */
+.type-line { display: block; word-break: keep-all; }
