@@ -99,6 +99,13 @@ function introSummary(intro: string): string {
   return (kept.length ? kept : sentences).join("").trim();
 }
 
+/** 문장 단위로 쪼개 개조식(한 줄 = 한 문장)으로 렌더링하기 위한 배열 */
+function sentenceLines(text: string): string[] {
+  return (text.match(/[^.!?。]+[.!?。]+["”’)]*|[^.!?。]+$/g) ?? [text])
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 /** 잠금 표시용 자물쇠 (선 아이콘) — 섹션 제목·순위·행운부적 미리보기에서 같은 모양으로 */
 function LockIcon({ size = 14 }: { size?: number }) {
   return (
@@ -435,8 +442,12 @@ export default function ResultView({
           {rec ? (
             <p>
               <b>
-                {nickname.trim() && <>{nickname.trim()}님, </>}
-                {introSummary(rec.intro)}
+                {sentenceLines(introSummary(rec.intro)).map((s, i) => (
+                  <span key={i} className="sent-line">
+                    {i === 0 && nickname.trim() ? `${nickname.trim()}님, ` : ""}
+                    {s}
+                  </span>
+                ))}
               </b>
             </p>
           ) : (
@@ -449,7 +460,13 @@ export default function ResultView({
       <section className="sec">
         <SecHead num="02" label="나의 운동 성향" />
         {rec ? (
-          <p className="sec-quote">{rec.tendency}</p>
+          <p className="sec-quote">
+            {sentenceLines(rec.tendency).map((s, i) => (
+              <span key={i} className="sent-line">
+                {s}
+              </span>
+            ))}
+          </p>
         ) : (
           !recError && <Skeleton lines={3} />
         )}
