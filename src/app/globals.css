@@ -2430,6 +2430,7 @@ html .section-label .sec-lock {
 }
 .pass-coupon .pc-code > div { display: flex; flex-direction: column; gap: 2px; }
 .pass-coupon .pc-code span { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+.pass-coupon .pc-code span em { font-style: normal; color: #C8402F; }
 .pass-coupon .pc-code b { font-size: 22px; letter-spacing: 2px; color: var(--text); }
 .pass-coupon .pc-copy { height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px solid var(--green-600); background: var(--card); color: var(--link); font: 700 13px "Noto Sans KR", sans-serif; cursor: pointer; }
 .pass-coupon .pc-cover { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 14px; touch-action: none; cursor: grab; }

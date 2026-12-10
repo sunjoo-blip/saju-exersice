@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /** 운동사주 전용 오붓패스 할인 쿠폰 — 손가락(마우스)으로 긁으면 코드가 나와요 */
 export const PASS_COUPON = {
-  title: "오붓패스 1만원 할인 쿠폰",
+  title: "오붓이 준비한 새해 선물",
   code: "W6X56MZ8PL",
   until: "2027.01.31",
 };
@@ -67,7 +67,7 @@ export default function PassCoupon({ locked, onUnlock }: { locked: boolean; onUn
     g.font = '17px "Jua", sans-serif';
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillText("여기를 긁어보세요", width / 2, height / 2);
+    g.fillText("무슨 선물일까? 긁어보세요", width / 2, height / 2);
   }
 
   function reveal() {
@@ -139,12 +139,12 @@ export default function PassCoupon({ locked, onUnlock }: { locked: boolean; onUn
     <section className="pass-coupon" aria-label={PASS_COUPON.title}>
       <div className="pc-top">
         <h3>
-          오붓패스 <em>1만원</em> 할인 쿠폰
+          오붓이 준비한 <em>새해 선물</em>
         </h3>
         <p>
-          1위 운동, 오붓패스로 바로 시작해 보세요.
+          27년 운동, 오붓이 같이 시작할게요.
           <br />
-          아래를 긁으면 할인코드가 나와요.
+          끝까지 긁으면 선물이 나와요.
         </p>
       </div>
       <div className="pc-cut" aria-hidden />
@@ -152,7 +152,9 @@ export default function PassCoupon({ locked, onUnlock }: { locked: boolean; onUn
         <div className="pc-scratch">
           <div className="pc-code">
             <div>
-              <span>쿠폰코드</span>
+              <span>
+                오붓패스 <em>1만원 할인</em> 코드
+              </span>
               <b>{locked ? "••••••••••" : PASS_COUPON.code}</b>
             </div>
             {revealed && !locked && (
@@ -170,7 +172,7 @@ export default function PassCoupon({ locked, onUnlock }: { locked: boolean; onUn
               <canvas
                 ref={canvasRef}
                 className="pc-cover"
-                aria-label="긁어서 쿠폰코드 보기"
+                aria-label="긁어서 선물 확인하기"
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && reveal()}

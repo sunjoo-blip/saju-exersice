@@ -8,6 +8,8 @@ import { recommendationSchema, type Recommendation } from "./schema";
 import { SYSTEM_PROMPT, buildUserPrompt } from "./prompt";
 import type { SajuResult } from "../saju/types";
 import { iljuType } from "../saju/iljuTypes";
+import { ALLOWED_EXERCISES, OHAENG_EXERCISES, type Exercise } from "../exercise/catalog";
+import { fillTargets } from "../exercise/pick";
 
 /**
  * gpt-5 / o 계열은 추론 모델이라 기본 설정이면 응답이 20초 이상 걸립니다.
@@ -89,6 +91,7 @@ export async function generateRecommendation(
     );
   }
 
+  repairRecommendations(parsed, saju);
   const result = recommendationSchema.safeParse(parsed);
   if (!result.success) {
     throw new RecommendationError(
@@ -129,4 +132,92 @@ function applyIljuType(rec: Recommendation, saju: SajuResult): Recommendation {
     character: t.character,
     recommendations: recos,
   };
+}
+
+/* ---------- AI 가 운동 이름을 조금 다르게 쓴 경우 바로잡기 ---------- */
+
+const compact = (v: string) => v.toLowerCase().replace(/[\s·._\-/()]/g, "").replace(/공식$/, "");
+
+/** 목록 밖이지만 뜻이 분명한 이름 */
+const EXERCISE_ALIAS: Record<string, Exercise> = {
+  헬스: "GYM",
+  웨이트: "GYM",
+  웨이트트레이닝: "GYM",
+  근력운동: "GYM",
+  피트니스: "GYM",
+  하이록스: "하이록스 공식",
+  hyrox: "하이록스 공식",
+  f45: "F45/FS8",
+  fs8: "F45/FS8",
+  플라잉: "플라잉 요가",
+  에어리얼요가: "플라잉 요가",
+  안티그래비티요가: "플라잉 요가",
+  번지: "번지 피트니스",
+  번지점프피트니스: "번지 피트니스",
+  사이클: "스피닝",
+  실내사이클: "스피닝",
+  킥복싱: "복싱",
+  그룹pt: "그룹 트레이닝",
+  소도구필라테스: "필라테스",
+  기구필라테스: "필라테스",
+  리포머필라테스: "필라테스",
+  사운드배스: "싱잉볼",
+  명상: "싱잉볼",
+  암벽등반: "클라이밍",
+  볼더링: "클라이밍",
+};
+
+export function normalizeExercise(raw: unknown): Exercise | null {
+  if (typeof raw !== "string") return null;
+  const exact = ALLOWED_EXERCISES.find((e) => e === raw.trim());
+  if (exact) return exact;
+  const c = compact(raw);
+  if (!c) return null;
+  const same = ALLOWED_EXERCISES.find((e) => compact(e) === c);
+  if (same) return same;
+  if (EXERCISE_ALIAS[c]) return EXERCISE_ALIAS[c];
+  // "하이록스 클래스", "F45 트레이닝" 처럼 앞뒤에 말이 붙은 경우: 가장 긴 이름부터 포함 여부
+  const byLen = [...ALLOWED_EXERCISES].sort((x, y) => compact(y).length - compact(x).length);
+  return (
+    byLen.find((e) => c.includes(compact(e))) ??
+    Object.entries(EXERCISE_ALIAS)
+      .sort((x, y) => y[0].length - x[0].length)
+      .find(([k]) => c.includes(k))?.[1] ??
+    null
+  );
+}
+
+/**
+ * 스키마 검증 전에 recommendations 를 손봄: 이름 표기 보정 → 중복·목록 밖 제거 →
+ * 3개가 안 되면 보완 오행 운동으로 채움. (AI 한 번 실수로 결과지 전체가 실패하지 않게)
+ */
+function repairRecommendations(parsed: unknown, saju: SajuResult) {
+  if (!parsed || typeof parsed !== "object") return;
+  const obj = parsed as { recommendations?: unknown };
+  if (!Array.isArray(obj.recommendations)) return;
+  const used = new Set<Exercise>();
+  const fixed: { name: Exercise; reason: string; basis?: unknown }[] = [];
+  for (const item of obj.recommendations) {
+    if (!item || typeof item !== "object") continue;
+    const r = item as { name?: unknown; reason?: unknown; basis?: unknown };
+    const name = normalizeExercise(r.name);
+    if (!name || used.has(name)) {
+      console.warn("[recommend] 목록 밖 운동 이름 보정 실패:", r.name);
+      continue;
+    }
+    if (name !== r.name) console.warn("[recommend] 운동 이름 보정:", r.name, "→", name);
+    used.add(name);
+    const reason = typeof r.reason === "string" && r.reason.trim() ? r.reason.slice(0, 300) : "";
+    fixed.push({ ...r, name, reason: reason || "부족한 기운을 채우기 좋은 운동이에요." });
+  }
+  if (fixed.length < 3) {
+    const pool = [...fillTargets(saju.ohaeng).flatMap((o) => OHAENG_EXERCISES[o]), ...ALLOWED_EXERCISES];
+    for (const name of pool) {
+      if (fixed.length >= 3) break;
+      if (used.has(name)) continue;
+      used.add(name);
+      fixed.push({ name, reason: "부족한 기운을 채우기 좋은 운동이에요." });
+    }
+  }
+  obj.recommendations = fixed.slice(0, 3);
 }
