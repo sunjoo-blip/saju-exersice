@@ -59,7 +59,17 @@ export default function PlaceCTA({
   const [selected, setSelected] = useState(recommendations[0]?.name);
   // 지역: 시/도(REGIONS) → 서울·경기는 하위 지역 칩. 나머지는 대표 좌표로 바로 검색.
   const [regionId, setRegionId] = useState("seoul");
-  const [loc, setLoc] = useState<Loc>(() => subToLoc(SEOUL_SUBS[0])); // 서울 전체
+
+  /** 시/도 안에서 처음 보여줄 동네: 기운 맞는 동네 → 아무 동네 순. avail 이 있으면 그 운동이 있는 곳만 */
+  function bestSub(r: Region | undefined, avail: Set<string> | null): SubArea | null {
+    const real = r?.subs?.filter((x) => x.districts.length > 0 && (!avail || avail.has(x.id))) ?? [];
+    const reco = real.find((x) => areaOhaeng(x.lat, x.lng, x.districts).some((o) => fill.includes(o)));
+    return reco ?? real[0] ?? null;
+  }
+  // "서울 전체"로 시작하면 스튜디오가 안 잡혀서, 처음부터 서울 동네 하나를 골라 둠
+  const [loc, setLoc] = useState<Loc>(() =>
+    subToLoc(bestSub(REGIONS.find((x) => x.id === "seoul"), null) ?? SEOUL_SUBS[0]),
+  );
 
   // 선택한 시/도의 하위 지역 — 보완 오행 맞는 곳을 앞으로 정렬 + 오행 한자 배지 (서울·경기)
   const subRow = useMemo(() => {
@@ -80,15 +90,6 @@ export default function PlaceCTA({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [regionId, fill.join(",")]);
 
-  // 처음엔 기운에 맞는 추천 동네(✨ 첫 번째)를 골라 둠 — 대부분은 지역 시트를 열 필요가 없게
-  const didAutoPick = useRef(false);
-  useEffect(() => {
-    if (didAutoPick.current || !subRow) return;
-    didAutoPick.current = true;
-    const first = subRow.list.find((x) => subRow.recoIds.has(x.id));
-    if (first) setLoc(subToLoc(first));
-  }, [subRow]);
-
   // 지역 선택 바텀시트
   const [sheetOpen, setSheetOpen] = useState(false);
   useEffect(() => {
@@ -106,11 +107,7 @@ export default function PlaceCTA({
   function pickRegion(r: Region) {
     setRegionId(r.id);
     // 하위 지역이 있으면 기운 맞는 첫 동네(없으면 첫 동네)를 바로 골라 둠
-    const reco = r.subs?.find(
-      (x) => x.districts.length > 0 && areaOhaeng(x.lat, x.lng, x.districts).some((o) => fill.includes(o)),
-    );
-    const firstReal = r.subs?.find((x) => x.districts.length > 0);
-    const sub = reco ?? firstReal ?? r.subs?.[0];
+    const sub = bestSub(r, null) ?? r.subs?.[0];
     setLoc(sub ? subToLoc(sub) : { id: r.id, label: r.label, lat: r.lat, lng: r.lng });
     if (!r.subs) setSheetOpen(false); // 하위 지역이 없으면 바로 닫기 (서울은 동네까지 고르게 둠)
   }
@@ -172,12 +169,13 @@ export default function PlaceCTA({
     };
   }, [selected, regionId]);
 
-  // 선택 중이던 구가 비게 되면 사용 가능한 첫 구(없으면 유지)로 옮긴다.
+  // 선택 중이던 구가 비었거나 "○○ 전체"면, 그 운동이 있는 동네(기운 맞는 곳 먼저)로 옮긴다.
   useEffect(() => {
     if (!availSubs || loc.id === "me") return;
     const r = REGIONS.find((x) => x.id === regionId);
-    if (!r?.subs || availSubs.has(loc.id)) return;
-    const next = r.subs.find((s) => availSubs.has(s.id));
+    const cur = r?.subs?.find((s) => s.id === loc.id);
+    if (!r?.subs || (cur && cur.districts.length > 0 && availSubs.has(loc.id))) return;
+    const next = bestSub(r, availSubs);
     if (next) setLoc(subToLoc(next));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [availSubs]);
