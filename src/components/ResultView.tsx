@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { toPng } from "html-to-image";
 import { captureFontCSS } from "@/lib/captureFonts";
+import PassCoupon, { PassCouponTeaser } from "./PassCoupon";
 import type { Recommendation } from "@/lib/ai/schema";
 import type { SajuSuccess } from "@/lib/types";
 import { OHAENG_META, type Ohaeng } from "@/lib/saju/constants";
@@ -570,7 +571,6 @@ export default function ResultView({
           ))
         )}
       </section>
-
       {/* ===== 27년 운동 개운법 (꾸준히 하는 팁) ===== */}
       <section className="sec">
         <SecHead num="03" label="27년 운동 개운법" locked={locked} />
@@ -599,6 +599,9 @@ export default function ResultView({
         ) : (
           <PlaceCTA recommendations={recos} fill={targets} />
         ))}
+
+      {/* ===== 오붓패스 할인 쿠폰 (긁기) — 스튜디오를 본 직후, 결제로 이어지기 좋은 자리 ===== */}
+      {rec && <PassCoupon locked={locked} onUnlock={unlock} />}
 
       {/* ===== 행운부적 저장 (05 · 360×640 → 1080×1920) =====
           잠금 전엔 미리보기를 블러 처리하고 저장 대신 로그인 버튼. 로그인 후엔 1위가 '나랑 맞는 운동' */}
