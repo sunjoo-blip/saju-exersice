@@ -213,9 +213,21 @@ export default function ResultView({
    * 모바일: OS 공유 시트(카카오톡·인스타 스토리 등)로 결과 이미지 + 링크 공유.
    * 공유 시트가 없는 환경(데스크톱 등)에선 링크 복사로 대체.
    */
+  /**
+   * SNS 공유용 고정 멘트 (AI 생성 대신 템플릿). 유형명 + 닉네임만 끼워넣고 개인정보는 넣지 않는다.
+   * 예) "○○님은 '역마의 질주러'! 당신의 운동 팔자는 뭘까요? 생일만 넣으면 끝!"
+   */
+  function shareText(): string {
+    if (!rec) return "";
+    const name = nickname.trim();
+    return name
+      ? `${name}님은 '${rec.typeName}'! 당신의 운동 팔자는 뭘까요? 생일만 넣으면 끝!`
+      : `내 운동 팔자는 '${rec.typeName}'! 당신은 뭐가 나올까요?`;
+  }
+
   async function share() {
     if (!rec || !cardRef.current) return;
-    const text = `${rec.shareText}\n${siteUrl()}`;
+    const text = `${shareText()}\n${siteUrl()}`;
     setSharing(true);
     try {
       if (navigator.share) {
@@ -240,7 +252,7 @@ export default function ResultView({
   async function copyLink() {
     if (!rec) return;
     try {
-      await navigator.clipboard.writeText(`${rec.shareText}\n${siteUrl()}`);
+      await navigator.clipboard.writeText(`${shareText()}\n${siteUrl()}`);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -252,7 +264,7 @@ export default function ResultView({
     if (!rec) return;
     // 공유 텍스트: 결과 유형 + 서비스 URL (개인 생년월일/생시 미포함 — 명세 F6/4)
     const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-      rec.shareText,
+      shareText(),
     )}&url=${encodeURIComponent(siteUrl())}`;
     window.open(url, "_blank", "noopener,noreferrer");
   }

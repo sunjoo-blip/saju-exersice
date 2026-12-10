@@ -38,8 +38,6 @@ export const recommendationSchema = z.object({
     .length(3),
   /** 운동 지속 팁 */
   tips: z.array(z.string().min(1).max(160)).min(2).max(4),
-  /** SNS 공유용 짧은 문구 (개인정보 미포함) */
-  shareText: z.string().min(1).max(120),
 });
 
 export type Recommendation = z.infer<typeof recommendationSchema>;

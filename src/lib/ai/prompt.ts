@@ -92,8 +92,7 @@ export const SYSTEM_PROMPT = `당신은 "운동사주" 서비스의 콘텐츠 �
 5. 운동 추천(recommendations[].name)은 반드시 아래 "추천 가능한 운동 목록" 안의 이름만, 글자 그대로(띄어쓰기·표기 포함) 사용합니다. 목록에 없는 운동(러닝, 수영, 댄스, 테니스 등)은 추천 이유·해석·팁 어디에도 넣지 마세요. 3개는 서로 다른 운동으로 고릅니다.
    추천 가능한 운동 목록: ${ALLOWED_EXERCISES_LINE}
 6. 출력은 지정된 JSON 스키마를 100% 준수합니다. 그 외 텍스트/설명/마크다운을 절대 추가하지 마세요.
-7. 반말/존댓말은 친근한 존댓말 톤으로, SNS에서 공유하고 싶어지는 위트 있는 문장을 씁니다.
-8. shareText 에는 생년월일·생시 같은 개인정보를 넣지 마세요.`;
+7. 반말/존댓말은 친근한 존댓말 톤으로, SNS에서 공유하고 싶어지는 위트 있는 문장을 씁니다.`;
 
 export function buildUserPrompt(saju: SajuResult, nickname?: string): string {
   const who = nickname ? `사용자 닉네임: ${nickname}` : "사용자 닉네임: (없음)";
@@ -118,6 +117,5 @@ ${fixed}
 - oneLiner: 한 줄 요약
 - tendency: 운동 성향 해석
 - recommendations: 추천 운동 3개 + 각각의 추천 이유 (사주 근거와 연결). name 은 반드시 다음 목록에서만 선택: ${ALLOWED_EXERCISES_LINE}
-- tips: 운동을 지속하기 위한 팁 2~4개
-- shareText: SNS 공유용 짧고 위트있는 문구`;
+- tips: 운동을 지속하기 위한 팁 2~4개`;
 }
