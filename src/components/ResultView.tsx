@@ -62,9 +62,11 @@ const RESULT_GATE_ON = process.env.NEXT_PUBLIC_RESULT_GATE !== "off";
 /**
  * 잠금 해제 시 오붓 카카오 로그인을 거칠지. 오붓 쪽 redirectUrl 처리가 준비되면
  * NEXT_PUBLIC_OBUD_LOGIN=on 으로 켜면 됨. 꺼져 있으면 버튼을 누르는 즉시 그 자리에서 공개.
+ * (문구·버튼 모양은 켜고 끄는 것과 상관없이 항상 '로그인' 기준)
  */
 const OBUD_LOGIN_ON = process.env.NEXT_PUBLIC_OBUD_LOGIN === "on";
-const LOCK_LABEL = OBUD_LOGIN_ON ? "로그인 후 공개" : "잠금 해제 후 공개";
+/** 화면 문구는 로그인 연결을 전제로 고정 (플래그는 버튼 동작만 바꿈) */
+const LOCK_LABEL = "로그인 후 공개";
 
 /** 잠긴 섹션: 내용 대신 흐린 자리표시 문구를 보여줌 (실제 내용은 렌더하지 않음) */
 function Locked({
@@ -711,8 +713,8 @@ export default function ResultView({
             ))}
           </div>
           {locked ? (
-            <button type="button" className={`btn ${OBUD_LOGIN_ON ? "btn-kakao" : "btn-primary"}`} onClick={unlock}>
-              {OBUD_LOGIN_ON ? "카카오 로그인하고 행운부적 받기" : "결과 전부 열고 행운부적 받기"}
+            <button type="button" className="btn btn-kakao" onClick={unlock}>
+              카카오 로그인하고 행운부적 받기
             </button>
           ) : (
             <button className="btn btn-primary" onClick={saveImage} disabled={saving}>
