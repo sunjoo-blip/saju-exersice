@@ -131,7 +131,6 @@ export const SINSAL_HINT: Record<string, string> = {
 export function obudDiscoverUrl(base: string, exercises: Exercise[]): string {
   const params = new URLSearchParams();
   const ids = exercises.map((e) => OBUD_CATEGORY_ID[e]);
-  for (const id of ids) params.append("categoryIds", String(id));
   params.set("utm_source", "saju_exercise");
   params.set("utm_medium", "referral");
   params.set("utm_campaign", "obud_dobby");
