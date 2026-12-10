@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { toPng } from "html-to-image";
+import { captureFontCSS } from "@/lib/captureFonts";
 import type { Recommendation } from "@/lib/ai/schema";
 import type { SajuSuccess } from "@/lib/types";
 import { OHAENG_META, type Ohaeng } from "@/lib/saju/constants";
@@ -164,6 +165,10 @@ export default function ResultView({
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [unlocked, setUnlocked] = useState(initialUnlocked);
+  // 저장 이미지 디자인 3종 (캔버스 '확정 디자인' 05 리본 / 행운 태그 / 작심삼일 액막이)
+  const [capStyle, setCapStyle] = useState<CapStyle>("ribbon");
+  const capIdx = CAP_STYLES.indexOf(capStyle);
+  const swipeX = useRef(0);
   const dominant = saju.ohaeng.dominant;
   const isMissing = saju.ohaeng.missing.length > 0;
   // 빈 오행이 있으면 그걸 전부 / 최다 오행이 동점이면 가장 적은 오행들 / 아니면 가장 강한 오행의 상생 1개 (예: 금 → 수)
@@ -173,9 +178,11 @@ export default function ResultView({
   async function renderCard(): Promise<string> {
     const node = cardRef.current!;
     // 360×640 부적을 3배로 → 1080×1920 (인스타 스토리 비율)
-    const opts = { pixelRatio: 3, cacheBust: true, width: 360, height: 640, style: { transform: "none" } };
     // 캡처 전에 캐릭터 PNG 등 내부 이미지 디코드를 끝까지 기다린다.
     await waitForImages(node);
+    // 이미지에 실제로 쓰인 글자 조각만 폰트로 넣는다 (기본값은 한글 폰트 조각 수백 개를 다 받아 느리고 실패함)
+    const fontEmbedCSS = await captureFontCSS(node);
+    const opts = { pixelRatio: 3, cacheBust: true, width: 360, height: 640, style: { transform: "none" }, fontEmbedCSS };
     // 애플 WebKit 만 <foreignObject> 이미지가 첫 패스에서 비어 나오는 버그가 있어
     // 워밍업 패스를 추가한다. 크롬/안드로이드는 한 번이면 충분(불필요한 재캡처로 느려짐 방지).
     if (needsCaptureWarmup()) {
@@ -261,11 +268,24 @@ export default function ResultView({
   const bornEls: Ohaeng[] = ganO === jiO ? [ganO] : [ganO, jiO];
   const fillEl = targets[0];
 
+
   // 카운트다운 순서: 3위 → 2위 → 1위 (AI 응답은 1위부터 오므로 뒤집어서 표시)
   const countdown = recos.map((r, i) => ({ ...r, rank: i + 1 })).reverse();
   // 블러 게이트: 3위만 공개, 2위·1위와 이후 섹션은 잠금 해제 후 공개
   const locked = RESULT_GATE_ON && !unlocked;
-
+  // 저장 이미지 공통 문구 — 잠금 해제 후엔 1위 운동하는 장면, 잠금 상태(블러 미리보기)에선 기본 포즈
+  const capImg = rec?.character ? characterSrc(rec.character, locked ? undefined : recos[0]?.name, false) : null;
+  const capChip = `${ilju}(${iljuHanja}) 일주 · ${bornEls.map((o) => `${o}(${OHAENG_META[o].hanja})`).join(" + ")}`;
+  const capExercise = locked ? "???" : (recos[0]?.name ?? "").replace(/ 공식$/, "");
+  const capLuck = (
+    <>
+      부족한 <em>{elLabel(fillEl)} 기운</em>을 채우러
+      <br />
+      <em>오붓</em>에서 <em>{capExercise}</em>에
+      <br />
+      도전해보는 건 어떨까요?
+    </>
+  );
   /**
    * 잠금이 풀리고 결과가 준비되면 공유 이미지를 백그라운드에서 미리 렌더해 캐싱한다.
    * (안드로이드 크롬 공유 시트가 안 뜨던 문제 — shareFileRef 주석 참고)
@@ -273,7 +293,9 @@ export default function ResultView({
   useEffect(() => {
     if (locked || !rec || !cardRef.current) return;
     let cancelled = false;
-    (async () => {
+    shareFileRef.current = null;
+    // 디자인을 빠르게 넘겨볼 때마다 렌더하지 않도록, 멈춘 뒤 잠깐 기다렸다가 한 번만
+    const t = setTimeout(async () => {
       try {
         const blob = await (await fetch(await renderCard())).blob();
         if (!cancelled) {
@@ -282,13 +304,14 @@ export default function ResultView({
       } catch {
         // 미리 렌더 실패 시엔 탭 시점에 링크 공유로 폴백한다.
       }
-    })();
+    }, 800);
     return () => {
       cancelled = true;
+      clearTimeout(t);
     };
-    // rec/locked 가 바뀌면 캐시 재생성
+    // rec/locked/디자인이 바뀌면 캐시 재생성
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locked, rec]);
+  }, [locked, rec, capStyle]);
 
   /**
    * 잠금 해제 = 오붓 카카오 로그인으로 보냄.
@@ -556,7 +579,24 @@ export default function ResultView({
             <br />
             친구는 무슨 동물이 나오는지 공유해 보세요.
           </p>
-          <div className={`ny-save-preview-wrap${locked ? " is-locked" : ""}`} aria-hidden>
+          <div className="ny-cap-carousel">
+            <button
+              type="button"
+              className="ny-cap-arrow"
+              aria-label="이전 디자인"
+              onClick={() => setCapStyle(CAP_STYLES[(capIdx + CAP_STYLES.length - 1) % CAP_STYLES.length])}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          <div
+            className={`ny-save-preview-wrap${locked ? " is-locked" : ""}`}
+            aria-hidden
+            onTouchStart={(e) => (swipeX.current = e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              const dx = e.changedTouches[0].clientX - swipeX.current;
+              if (Math.abs(dx) > 40) setCapStyle(CAP_STYLES[(capIdx + (dx < 0 ? 1 : CAP_STYLES.length - 1)) % CAP_STYLES.length]);
+            }}
+          >
             {locked && (
               <span className="ny-save-lock">
                 <LockIcon />
@@ -564,53 +604,111 @@ export default function ResultView({
               </span>
             )}
             <div className="ny-save-scale">
-              <div ref={cardRef} className="ny-capture">
-                <Ribbon width={74} style={{ top: -6 }} />
-                <div className="ny-capture-frame">
-                  <span className="ny-cap-to">2027 정미년 · {who}에게</span>
-                  <h2 className="ny-cap-title">운동 행운부적</h2>
-                  <div className="ny-cap-div">
-                    <i />
-                    <Clover size={16} color="#3E8A4C" />
-                    <i />
-                  </div>
-                  <div className="ny-cap-art">
-                    <Clover size={114} color="#E7F3E0" />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {rec.character && (
-                      // 잠금 해제 후엔 1위 운동하는 장면, 잠금 상태(블러 미리보기)에선 기본 포즈
-                      <img src={characterSrc(rec.character, locked ? undefined : recos[0]?.name, false) ?? ""} alt="" />
-                    )}
-                  </div>
-                  <p className="ny-cap-name"><TypeName name={rec.typeName} /></p>
-                  <span className="ny-cap-chip">
-                    {ilju}({iljuHanja}) 일주 · {bornEls.map((o) => `${o}(${OHAENG_META[o].hanja})`).join(" + ")}
-                  </span>
-                  {/* 확정 디자인 '리본 버전': 표 대신 '2027 행운 받는 법' 한 상자 */}
-                  <div className="ny-cap-luck">
-                    <span className="ny-cap-luck-head">
-                      <Clover size={14} color="#3E8A4C" />
-                      2027 행운 받는 법
-                    </span>
-                    <p className="ny-cap-luck-msg">
-                      부족한 <em>{elLabel(fillEl)} 기운</em>을 채우러
-                      <br />
-                      <em>오붓</em>에서 <em>{locked ? "???" : (recos[0]?.name ?? "").replace(/ 공식$/, "")}</em>에
-                      <br />
-                      도전해보는 건 어떨까요?
-                    </p>
-                    <span className="ny-cap-luck-note">오붓에서 할인쿠폰도 받을 수 있어요</span>
-                  </div>
-                  <div className="ny-cap-foot">
-                    <div>
-                      <b>obud 운동사주</b>
-                      <span>나는 무슨 동물일까?</span>
+              <div ref={cardRef} className={`ny-capture ny-cap--${capStyle}`}>
+                {capStyle === "ribbon" && (
+                  <>
+                    <Ribbon width={74} style={{ top: -6 }} />
+                    <div className="ny-capture-frame">
+                      <span className="ny-cap-to">2027 정미년 · {who}에게</span>
+                      <h2 className="ny-cap-title">운동 행운부적</h2>
+                      <div className="ny-cap-div">
+                        <i />
+                        <Clover size={16} color="#3E8A4C" />
+                        <i />
+                      </div>
+                      <div className="ny-cap-art">
+                        <Clover size={114} color="#E7F3E0" />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {capImg && <img src={capImg} alt="" />}
+                      </div>
+                      <p className="ny-cap-name"><TypeName name={rec.typeName} fit minPx={12} /></p>
+                      <span className="ny-cap-chip">{capChip}</span>
+                      <div className="ny-cap-luck">
+                        <span className="ny-cap-luck-head">
+                          <Clover size={14} color="#3E8A4C" />
+                          2027 행운 받는 법
+                        </span>
+                        <p className="ny-cap-luck-msg">{capLuck}</p>
+                      </div>
+                      <CapFoot seal={<ObudSeal size={46} fontSize={15} />} />
                     </div>
-                    <ObudSeal size={46} fontSize={15} />
-                  </div>
-                </div>
+                  </>
+                )}
+                {capStyle === "tag" && (
+                  <>
+                    <svg className="tag-string" width="60" height="70" viewBox="0 0 60 70" aria-hidden="true">
+                      <path d="M22 0 C24 26 28 44 30 58 M38 0 C36 26 32 44 30 58" fill="none" stroke="#C8402F" strokeWidth="1.6" strokeLinecap="round" />
+                    </svg>
+                    <div className="tag-card">
+                      <span className="tag-hole" />
+                      <span className="tag-year">2027 · 丁未年</span>
+                      <h2 className="tag-title">운동 행운부적</h2>
+                      <span className="tag-rule" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {capImg && <img className="tag-img" src={capImg} alt="" />}
+                      <p className="tag-name"><TypeName name={rec.typeName} fit minPx={12} /></p>
+                      <span className="tag-sub">{capChip}</span>
+                      <div className="tag-luck">
+                        <span className="tag-luck-head">2027 행운 받는 법</span>
+                        <p className="tag-luck-msg">{capLuck}</p>
+                      </div>
+                      <CapFoot seal={<div className="serif-seal" style={{ width: 40, height: 40, fontSize: 12 }}>obud</div>} />
+                    </div>
+                  </>
+                )}
+                {capStyle === "jaksim" && (
+                  <>
+                    <div className="jak-frame">
+                      <svg width="210" height="54" viewBox="0 0 210 54" aria-hidden="true" className="jak-mount">
+                        <path d="M0 50 L30 26 L52 40 L76 14 L105 4 L134 14 L158 40 L180 26 L210 50 Z" fill="#9CC79F" />
+                        <path d="M20 50 L52 30 L80 22 L105 12 L130 22 L158 30 L190 50 Z" fill="#3E8A4C" />
+                        <path d="M0 50 H210" stroke="#2F7A40" strokeWidth="1.5" />
+                        <path d="M40 46 C48 42 56 42 64 46 M146 46 C154 42 162 42 170 46 M95 46 C101 43 109 43 115 46" fill="none" stroke="#FFFDF2" strokeWidth="1.4" strokeLinecap="round" />
+                      </svg>
+                      <span className="jak-to">2027 정미년 · {who}에게</span>
+                      <h2 className="jak-title">작심삼일 액막이</h2>
+                      <span className="jak-sub">올해 운동은 사흘 넘기게 해주소서</span>
+                      <div className="jak-art">
+                        <span />
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {capImg && <img src={capImg} alt="" />}
+                      </div>
+                      <p className="jak-name"><TypeName name={rec.typeName} fit minPx={12} /></p>
+                      <span className="jak-chip">{capChip}</span>
+                      <div className="jak-luck">
+                        <span className="tag-luck-head">2027 행운 받는 법</span>
+                        <p className="tag-luck-msg">{capLuck}</p>
+                      </div>
+                      <CapFoot seal={<div className="serif-seal" style={{ width: 44, height: 44, fontSize: 13, borderWidth: 2.5, transform: "rotate(5deg)" }}>obud</div>} />
+                    </div>
+                    <Norigae style={{ left: 40 }} />
+                    <Norigae style={{ right: 40 }} />
+                  </>
+                )}
               </div>
             </div>
+          </div>
+            <button
+              type="button"
+              className="ny-cap-arrow"
+              aria-label="다음 디자인"
+              onClick={() => setCapStyle(CAP_STYLES[(capIdx + 1) % CAP_STYLES.length])}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          </div>
+          {/* 디자인 3종 중 몇 번째인지 — 점을 눌러도 바뀜 */}
+          <div className="ny-cap-dots" role="group" aria-label="행운부적 디자인 선택">
+            {CAP_STYLES.map((c, i) => (
+              <button
+                key={c}
+                type="button"
+                aria-label={`디자인 ${i + 1}`}
+                aria-pressed={capStyle === c}
+                className={capStyle === c ? "on" : ""}
+                onClick={() => setCapStyle(c)}
+              />
+            ))}
           </div>
           {locked ? (
             <button type="button" className={`btn ${OBUD_LOGIN_ON ? "btn-kakao" : "btn-primary"}`} onClick={unlock}>
@@ -690,5 +788,42 @@ function TypeName({ name, fit, minPx = 20 }: { name: string; fit?: boolean; minP
         </span>
       ))}
     </span>
+  );
+}
+
+type CapStyle = "ribbon" | "tag" | "jaksim";
+const CAP_STYLES: CapStyle[] = ["ribbon", "tag", "jaksim"];
+
+/** 저장 이미지 하단: 브랜드 + 도장 */
+function CapFoot({ seal }: { seal: ReactNode }) {
+  return (
+    <div className="ny-cap-foot">
+      <div>
+        <b>obud 운동사주</b>
+        <span>나는 무슨 동물일까?</span>
+      </div>
+      {seal}
+    </div>
+  );
+}
+
+/** 작심삼일 액막이 버전의 노리개 장식 */
+function Norigae({ style }: { style: CSSProperties }) {
+  return (
+    <svg className="jak-norigae" width="22" height="44" viewBox="0 0 40 80" aria-hidden="true" style={style}>
+      <path d="M20 0 L20 8" stroke="#2F7A40" strokeWidth="2.5" />
+      <g fill="#3E8A4C" stroke="#2F7A40" strokeWidth="2">
+        <circle cx="20" cy="13" r="5" />
+        <circle cx="11" cy="22" r="5" />
+        <circle cx="29" cy="22" r="5" />
+        <circle cx="20" cy="31" r="5" />
+        <rect x="14" y="16" width="12" height="12" rx="2" transform="rotate(45 20 22)" />
+      </g>
+      <circle cx="20" cy="40" r="4" fill="#F2C14E" stroke="#B8862A" strokeWidth="1.8" />
+      <rect x="15" y="44" width="10" height="5" rx="2" fill="#2F7A40" />
+      <g stroke="#3E8A4C" strokeWidth="2.2" strokeLinecap="round">
+        <path d="M16 49 L14 76 M18.5 49 L17.5 78 M21.5 49 L22.5 78 M24 49 L26 76" />
+      </g>
+    </svg>
   );
 }

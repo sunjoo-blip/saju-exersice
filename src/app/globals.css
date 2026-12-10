@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,600;1,700&family=Nunito:wght@800;900&family=Jua&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Playfair+Display:ital,wght@1,600;1,700&family=Nunito:wght@800;900&family=Jua&family=Noto+Serif+KR:wght@500;700;900&display=swap");
 /* 운동사주 디자인 시스템
    신비로운 동양 명리학 분위기 + 차분하고 감각적인 에디토리얼 (명세 F1/F5) */
 
@@ -2331,3 +2331,68 @@ html .section-label .sec-lock {
 
 /* 유형명: 정해둔 위치에서 줄바꿈 (TYPE_NAME_LINES) */
 .type-line { display: block; word-break: keep-all; }
+
+/* ── 05 저장 이미지 디자인 넘겨보기 (화살표 · 점 · 스와이프) ── */
+.ny-cap-carousel { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.ny-cap-arrow {
+  width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1.5px solid var(--line, #CFE0C4);
+  background: var(--card, #fff); color: var(--text); display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.ny-cap-dots { display: flex; justify-content: center; gap: 6px; margin: 0 0 12px; }
+.ny-cap-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: #CFE0C4; cursor: pointer; }
+.ny-cap-dots button.on { width: 18px; border-radius: 4px; background: #2F7A40; }
+
+/* 공통: 도장(명조) */
+.serif-seal {
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+  border: 2px solid #C8402F; border-radius: 4px; color: #C8402F; line-height: 1;
+  font: 900 12px "Noto Serif KR", serif; transform: rotate(6deg); opacity: .92;
+}
+
+/* ── 행운 태그 버전 (캔버스 F5Tag) ── */
+.ny-capture.ny-cap--tag { background: #E9EEE4; padding: 0; color: #22352A; }
+.ny-cap--tag .tag-string { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 2; }
+.ny-cap--tag .tag-card {
+  position: absolute; left: 30px; right: 30px; top: 40px; bottom: 30px; box-sizing: border-box;
+  background: #FFFDF7; border-radius: 6px 6px 18px 18px;
+  box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 40px -24px rgba(30,60,35,.45);
+  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 44px 26px 22px;
+}
+.ny-cap--tag .tag-hole { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); width: 14px; height: 14px; border-radius: 50%; background: #E9EEE4; box-shadow: inset 0 0 0 2.5px #D8CFB8; }
+.ny-cap--tag .tag-year { font: 500 11px "Noto Serif KR", serif; letter-spacing: 4px; color: #8A9A8C; }
+.ny-cap--tag .tag-title { margin: 8px 0 0; font: 900 25px "Noto Serif KR", serif; letter-spacing: 1px; color: #2F5A37; }
+.ny-cap--tag .tag-rule { width: 22px; height: 1px; background: #2F5A37; margin-top: 14px; }
+.ny-cap--tag .tag-img { width: 112px; height: 112px; object-fit: contain; margin-top: 14px; }
+.ny-cap--tag .tag-name { margin: 6px 0 0; font-size: 16px; font-weight: 700; line-height: 1.35; color: #22352A; }
+.ny-cap--tag .tag-sub { margin-top: 4px; font-size: 11px; color: #8A9A8C; }
+.ny-cap--tag .tag-luck { margin-top: 22px; width: 100%; border-top: 1px solid #E4E8DF; padding-top: 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ny-capture .tag-luck-head { font: 700 12px "Noto Serif KR", serif; letter-spacing: 2px; color: #3E8A4C; }
+.ny-capture .tag-luck-msg { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.7; color: #22352A; word-break: keep-all; }
+.ny-capture .tag-luck-msg em { font-style: normal; font-weight: 700; color: #2F7A40; }
+.ny-capture .tag-note { font-size: 10px; color: #A3AFA4; }
+.ny-cap--tag .ny-cap-foot b { font-size: 11px; color: #22352A; }
+.ny-cap--tag .ny-cap-foot span { font-size: 10px; color: #8A9A8C; }
+
+/* ── 작심삼일 액막이 버전 (캔버스 F5Jaksim) ── */
+.ny-capture.ny-cap--jaksim { background: #FFFDF2; padding: 18px; color: #1E3A20; }
+.ny-cap--jaksim .jak-frame {
+  width: 100%; height: 100%; box-sizing: border-box; position: relative;
+  border: 3px solid #3E8A4C; border-radius: 10px; outline: 1.5px solid #3E8A4C; outline-offset: -9px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; padding: 22px 22px 18px;
+}
+.ny-cap--jaksim .jak-mount { margin-bottom: 6px; flex: none; }
+.ny-cap--jaksim .jak-to { font: 700 11px "Noto Serif KR", serif; letter-spacing: 3px; color: #5E7A60; }
+.ny-cap--jaksim .jak-title { margin: 10px 0 0; font: 900 30px/1.1 "Noto Serif KR", serif; letter-spacing: 1px; color: #2F7A40; }
+.ny-cap--jaksim .jak-sub { margin-top: 8px; font: 500 12px "Noto Serif KR", serif; letter-spacing: 2px; color: #5E7A60; }
+.ny-cap--jaksim .jak-art { margin-top: 18px; width: 104px; height: 104px; flex: none; border-radius: 50%; border: 1.5px solid #9CC79F; background: #EEF6E8; display: flex; align-items: center; justify-content: center; position: relative; box-sizing: border-box; }
+.ny-cap--jaksim .jak-art span { position: absolute; inset: 5px; border-radius: 50%; border: 1px dashed #9CC79F; }
+.ny-cap--jaksim .jak-art img { width: 84px; height: 84px; object-fit: contain; position: relative; }
+.ny-cap--jaksim .jak-name { margin: 12px 0 0; font: 700 17px/1.35 "Noto Serif KR", serif; color: #1E3A20; }
+.ny-cap--jaksim .jak-chip { margin-top: 4px; font-size: 11px; color: #5E7A60; }
+.ny-cap--jaksim .jak-luck { margin-top: 18px; width: 100%; box-sizing: border-box; padding: 14px 4px 0; border-top: 1.5px dashed #9CC79F; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.ny-cap--jaksim .tag-note { color: #8A9E8B; }
+.ny-cap--jaksim .jak-norigae { position: absolute; top: 26px; }
+.ny-cap--jaksim .ny-cap-foot b { font-size: 11px; color: #1E3A20; }
+.ny-cap--jaksim .ny-cap-foot span { font-size: 10px; color: #5E7A60; }
+/* 도장 글자는 항상 빨강 (하단 브랜드 줄의 회색 글자 규칙에 안 휩쓸리게) */
+.ny-capture .ny-cap-foot .serif-seal { color: #C8402F; }
