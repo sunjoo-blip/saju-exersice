@@ -154,6 +154,7 @@ export default function ResultView({
   initialUnlocked = false,
   nickname = "",
   onHome,
+  onUnlocked,
 }: {
   base: SajuSuccess;
   rec: Recommendation | null;
@@ -163,6 +164,8 @@ export default function ResultView({
   /** 입력한 닉네임 (없으면 "나") — 부적 칩/저장 이미지 상단 문구용 */
   nickname?: string;
   onHome?: () => void;
+  /** 로그인 연동 전 바로 잠금 해제했을 때 — page.tsx 가 저장본에 기록 */
+  onUnlocked?: () => void;
 }) {
   const { saju } = base;
   const recos = rec?.recommendations ?? [];
@@ -345,6 +348,7 @@ export default function ResultView({
     if (!OBUD_LOGIN_ON) {
       // 오붓 로그인 연동 전: 바로 잠금 해제하고 1위 카드로 스크롤
       setUnlocked(true);
+      onUnlocked?.();
       requestAnimationFrame(() =>
         document.querySelector(".reco-r1")?.scrollIntoView({ behavior: "smooth", block: "center" }),
       );
@@ -808,10 +812,14 @@ function TypeName({ name, fit, minPx = 20 }: { name: string; fit?: boolean; minP
     };
     run();
     // 웹폰트(Jua)가 늦게 붙으면 글자 폭이 달라지니 폰트 로드 뒤 한 번 더
+    // 캡처용 Noto Serif KR 처럼 나중에 따로 받아지는 글꼴도 있어서, 글꼴이 새로 붙을 때마다 다시 맞춤
     let alive = true;
-    document.fonts?.ready.then(() => alive && run());
+    const again = () => alive && run();
+    document.fonts?.ready.then(again);
+    document.fonts?.addEventListener?.("loadingdone", again);
     return () => {
       alive = false;
+      document.fonts?.removeEventListener?.("loadingdone", again);
     };
   }, [name, fit, minPx]);
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useEffect, useState } from "react";
 import InputForm from "@/components/InputForm";
 import ResultView from "@/components/ResultView";
 import Character from "@/components/Character";
@@ -19,11 +19,13 @@ import type { AnalyzeResponse, SajuResponse, SajuSuccess } from "@/lib/types";
 type Step = "landing" | "input" | "loading" | "result" | "error";
 
 /**
- * obud 로그인 왕복을 위해 결과를 잠깐 보관하는 세션 키.
- * 결과(base/rec)는 ephemeral state 라 로그인하러 떠났다 돌아오면 사라지므로,
- * 떠나기 전에 여기 저장하고 ?unlocked=1 로 복귀하면 복원한다.
+ * 마지막 결과를 브라우저(localStorage)에 보관하는 키.
+ * - 같은 브라우저로 다시 접속하면 결과 화면을 그대로 보여줌 (30일, '처음으로' 누르면 지움)
+ * - obud 로그인 왕복(?unlocked=1) 뒤에도 이걸로 복원
  */
 const RESULT_STORAGE_KEY = "unwoonpalja:result";
+/** 저장한 결과를 다시 보여주는 기간 (30일) */
+const RESULT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 export default function Home() {
   const [step, setStep] = useState<Step>("landing");
@@ -45,37 +47,52 @@ export default function Home() {
     setCode(localStorage.getItem("accessCode") ?? "");
   }, []);
 
-  // obud 로그인 후 복귀(?unlocked=1): 저장해 둔 결과를 복원하고 잠금을 푼다.
+  // 같은 브라우저로 다시 오면 마지막 결과를 그대로 보여준다 (localStorage, 서버 저장 없음).
+  // obud 로그인 후 복귀(?unlocked=1)면 잠금도 푼다.
+  const didRestore = useRef(false);
   useEffect(() => {
+    // 개발 모드(StrictMode)에선 effect 가 두 번 도는데, 두 번째엔 ?unlocked 가 이미 지워져 있어 잠금이 다시 걸림 → 한 번만
+    if (didRestore.current) return;
+    didRestore.current = true;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("unlocked") !== "1") return;
+    const fromLogin = params.get("unlocked") === "1";
     try {
-      const saved = sessionStorage.getItem(RESULT_STORAGE_KEY);
+      const saved =
+        localStorage.getItem(RESULT_STORAGE_KEY) ?? sessionStorage.getItem(RESULT_STORAGE_KEY);
       if (saved) {
         const {
           base: b,
           rec: r,
           recError: e,
           nickname: n,
+          unlocked: u,
+          savedAt,
         } = JSON.parse(saved) as {
           base: SajuSuccess | null;
           rec: Recommendation | null;
           recError: string | null;
           nickname?: string;
+          unlocked?: boolean;
+          savedAt?: number;
         };
-        if (b) {
+        const fresh = !savedAt || Date.now() - savedAt < RESULT_TTL_MS;
+        // AI 해석이 실패했던 결과는 다시 보여주지 않음 (새로 해보게)
+        if (b && fresh && (r || fromLogin)) {
           setBase(b);
           setRec(r ?? null);
           setRecError(e ?? null);
           setNickname(n ?? "");
-          setUnlocked(true);
+          setUnlocked(fromLogin || !!u);
           setStep("result");
           window.scrollTo({ top: 0 });
+        } else if (!fresh) {
+          localStorage.removeItem(RESULT_STORAGE_KEY);
         }
       }
     } catch {
       // 저장본이 깨졌으면 그냥 랜딩으로 둔다.
     }
+    if (!fromLogin) return;
     // 마커는 한 번 쓰고 URL 에서 지운다(새로고침/공유 시 깔끔하게).
     const url = new URL(window.location.href);
     url.searchParams.delete("unlocked");
@@ -86,18 +103,28 @@ export default function Home() {
     );
   }, []);
 
-  // 결과가 생기면(또는 AI 해석이 채워지면) 세션에 저장 — 로그인 왕복 대비.
+  // 결과가 생기면(또는 AI 해석이 채워지면) 브라우저에 저장 — 로그인 왕복 + 다시 접속했을 때 그대로 보여주기.
   useEffect(() => {
     if (step !== "result" || !base) return;
     try {
-      sessionStorage.setItem(
+      localStorage.setItem(
         RESULT_STORAGE_KEY,
-        JSON.stringify({ base, rec, recError, nickname }),
+        JSON.stringify({ base, rec, recError, nickname, unlocked, savedAt: Date.now() }),
       );
     } catch {
       // 저장 실패(용량/프라이빗 모드)해도 기능 자체엔 지장 없음.
     }
-  }, [step, base, rec, recError, nickname]);
+  }, [step, base, rec, recError, nickname, unlocked]);
+
+  /** 결과에서 처음으로: 저장본을 지워서 다음 접속 땐 새로 시작 */
+  function goHomeFromResult() {
+    try {
+      localStorage.removeItem(RESULT_STORAGE_KEY);
+      sessionStorage.removeItem(RESULT_STORAGE_KEY);
+    } catch {}
+    setUnlocked(false);
+    setStep("landing");
+  }
 
   function saveCode(next: string) {
     setCode(next);
@@ -212,7 +239,8 @@ export default function Home() {
           recError={recError}
           initialUnlocked={unlocked}
           nickname={nickname}
-          onHome={() => setStep("landing")}
+          onUnlocked={() => setUnlocked(true)}
+          onHome={goHomeFromResult}
         />
       )}
 

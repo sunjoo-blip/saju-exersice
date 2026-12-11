@@ -2335,6 +2335,8 @@ html .section-label .sec-lock {
 
 /* 유형명: 정해둔 위치에서 줄바꿈 (TYPE_NAME_LINES) */
 .type-line { display: block; word-break: keep-all; }
+/* 저장 이미지 안에선 한 줄이 두 줄로 꺾이면 html-to-image 가 꺾인 높이를 그대로 복사해 빈 줄이 생김 → 절대 안 꺾이게 */
+.ny-capture .type-line { white-space: nowrap; }
 
 /* ── 05 저장 이미지 디자인 넘겨보기 (화살표 · 점 · 스와이프) ── */
 .ny-cap-carousel { display: flex; align-items: center; justify-content: center; gap: 14px; }
