@@ -375,6 +375,11 @@ export default function ResultView({
 
       <div className="ny-result-top">
         <Brand />
+        {onHome && (
+          <button type="button" className="ny-home" onClick={onHome}>
+            ↺ 다시 하기
+          </button>
+        )}
       </div>
 
       {/* ===== 1. 인트로 — 한지 행운부적 카드 ===== */}
@@ -619,9 +624,9 @@ export default function ResultView({
         <section className="ny-save">
           <h3>나만의 운동 행운부적 받기</h3>
           <p>
-            행운부적으로 저장해서 SNS에 자랑하고,
+            행운부적으로 저장해 SNS에 공유해보세요
             <br />
-            친구는 무슨 동물이 나오는지 공유해 보세요.
+            친구는 무슨 동물이 나올지도 궁금하잖아요!
           </p>
           <div className="ny-cap-carousel">
             <button
@@ -778,6 +783,12 @@ export default function ResultView({
             </div>
           )}
         </section>
+      )}
+
+      {onHome && (
+        <button type="button" className="btn btn-ghost ny-restart" onClick={onHome}>
+          다시 해보기
+        </button>
       )}
 
       <p className="disclaimer">
