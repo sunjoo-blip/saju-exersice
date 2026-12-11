@@ -156,6 +156,7 @@ export default function PassCoupon({ locked, onUnlock }: { locked: boolean; onUn
                 오붓패스 <em>1만원 할인</em> 코드
               </span>
               <b>{locked ? "••••••••••" : PASS_COUPON.code}</b>
+              <small className="pc-how">오붓패스 결제 시 코드 입력</small>
             </div>
             {revealed && !locked && (
               <button type="button" className="pc-copy" onClick={copy}>
@@ -193,10 +194,12 @@ export default function PassCoupon({ locked, onUnlock }: { locked: boolean; onUn
             )
           )}
         </div>
-        <span className="pc-until">오붓패스 결제 시 코드 입력</span>
-        <a className="btn btn-primary pc-go" href={passUrl()} target="_blank" rel="noopener noreferrer">
-          오붓패스 보러가기
-        </a>
+        {/* 다 긁어야 나타남 */}
+        {revealed && !locked && (
+          <a className="btn btn-primary pc-go" href={passUrl()} target="_blank" rel="noopener noreferrer">
+            오붓패스 보러가기
+          </a>
+        )}
       </div>
     </section>
   );
