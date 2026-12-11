@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import ThemeToggle from "@/components/ThemeToggle";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://obud-saju-exersice.vercel.app";
 const title = "내 사주에 맞는 운동이 따로 있다고?";
@@ -45,16 +44,15 @@ export default function RootLayout({
   return (
     <html lang="ko" suppressHydrationWarning>
       <head>
-        {/* 저장된 테마를 첫 그리기 전에 적용해 깜빡임 방지 (ThemeToggle 참고) */}
+        {/* 테마는 기기 설정(prefers-color-scheme)만 따름. 예전 전환 버튼으로 고정해 둔 값은 지움 */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",t==="dark"?"#0F1611":"#EEF5E3")})}}catch(e){}`,
+            __html: `try{localStorage.removeItem("theme")}catch(e){}`,
           }}
         />
       </head>
       <body>
         {children}
-        <ThemeToggle />
       </body>
     </html>
   );
