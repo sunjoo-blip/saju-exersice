@@ -236,9 +236,9 @@ export default function ResultView({
       : `내 운동 팔자는 '${rec.typeName}'! 나는 뭐가 나올까?\n`;
   }
 
-  /** 공유 문구 전체: 한 줄 소개 + 빈 줄 + "테스트 하러가기👉 링크" */
+  /** 공유 문구 전체: 한 줄 소개 + 빈 줄 + "테스트 하러가기 👇" + 다음 줄에 링크 */
   function shareMessage(): string {
-    return `${shareText()}\n테스트 하러가기👉 ${siteUrl()}`;
+    return `${shareText()}\n테스트 하러가기 👇\n${siteUrl()}`;
   }
 
   async function share() {
@@ -281,7 +281,7 @@ export default function ResultView({
     if (!rec) return;
     // 공유 텍스트: 결과 유형 + 서비스 URL (개인 생년월일/생시 미포함 — 명세 F6/4)
     const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-      `${shareText()}\n테스트 하러가기👉`,
+      `${shareText()}\n테스트 하러가기 👇\n`,
     )}&url=${encodeURIComponent(siteUrl())}`;
     window.open(url, "_blank", "noopener,noreferrer");
   }
