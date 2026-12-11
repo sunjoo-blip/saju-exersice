@@ -380,13 +380,13 @@ function Loading() {
           오행과 신살을 살펴
           <br />내 운동 동물을 찾고 있어요.
         </p>
+        <p className="ny-load-eta">⏱ 30초밖에 안 걸려요!</p>
       </div>
       <div className="ny-dots" aria-hidden>
         <i />
         <i />
         <i />
       </div>
-      <p className="ny-load-eta">⏱ 30초밖에 안 걸려요!</p>
     </div>
   );
 }
