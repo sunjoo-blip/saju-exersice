@@ -207,7 +207,7 @@ export default function ResultView({
     setSaving(true);
     try {
       const link = document.createElement("a");
-      link.download = `운동사주_행운부적_${rec.typeName}.png`;
+      link.download = capFileName(capStyle, rec.typeName);
       link.href = await renderCard();
       link.click();
     } catch {
@@ -229,8 +229,8 @@ export default function ResultView({
     if (!rec) return "";
     const name = nickname.trim();
     return name
-      ? `${name}님은 '${rec.typeName}'! 당신의 운동 팔자는 뭘까요? 생일만 넣으면 끝!`
-      : `내 운동 팔자는 '${rec.typeName}'! 당신은 뭐가 나올까요?`;
+      ? `${name}님은 '${rec.typeName}'! 내 운동 팔자는 뭘까? 생일만 넣으면 끝!`
+      : `내 운동 팔자는 '${rec.typeName}'! 나는 뭐가 나올까?`;
   }
 
   async function share() {
@@ -321,7 +321,7 @@ export default function ResultView({
       try {
         const blob = await (await fetch(await renderCard())).blob();
         if (!cancelled) {
-          shareFileRef.current = new File([blob], "unwoonpalja.png", { type: "image/png" });
+          shareFileRef.current = new File([blob], capFileName(capStyle, rec.typeName), { type: "image/png" });
         }
       } catch {
         // 미리 렌더 실패 시엔 탭 시점에 링크 공유로 폴백한다.
@@ -827,6 +827,13 @@ function TypeName({ name, fit, minPx = 20 }: { name: string; fit?: boolean; minP
 
 type CapStyle = "ribbon" | "tag" | "jaksim";
 const CAP_STYLES: CapStyle[] = ["ribbon", "tag", "jaksim"];
+/** 저장 파일 이름에 붙는 디자인 이름 */
+const CAP_FILE_LABEL: Record<CapStyle, string> = { ribbon: "리본", tag: "행운태그", jaksim: "작심삼일액막이" };
+/** 예: 운동사주_행운태그_지친_친구_옆에서_….png (파일명에 못 쓰는 글자는 뺌) */
+function capFileName(style: CapStyle, typeName: string) {
+  const safe = typeName.replace(/[\\/:*?"<>|]/g, "").trim().replace(/\s+/g, "_");
+  return `운동사주_${CAP_FILE_LABEL[style]}_${safe}.png`;
+}
 
 /** 저장 이미지 하단: 브랜드 + 도장 */
 function CapFoot({ seal }: { seal: ReactNode }) {
