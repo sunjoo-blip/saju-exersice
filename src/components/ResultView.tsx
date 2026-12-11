@@ -232,13 +232,18 @@ export default function ResultView({
     if (!rec) return "";
     const name = nickname.trim();
     return name
-      ? `${name}님은 '${rec.typeName}'! 내 운동 팔자는 뭘까? 생일만 넣으면 끝!`
-      : `내 운동 팔자는 '${rec.typeName}'! 나는 뭐가 나올까?`;
+      ? `${name}님은 '${rec.typeName}'! 내 운동 팔자는 뭘까? 생일만 넣으면 끝!\n`
+      : `내 운동 팔자는 '${rec.typeName}'! 나는 뭐가 나올까?\n`;
+  }
+
+  /** 공유 문구 전체: 한 줄 소개 + 빈 줄 + "테스트 하러가기👉 링크" */
+  function shareMessage(): string {
+    return `${shareText()}\n테스트 하러가기👉 ${siteUrl()}`;
   }
 
   async function share() {
     if (!rec || !cardRef.current) return;
-    const text = `${shareText()}\n${siteUrl()}`;
+    const text = shareMessage();
     setSharing(true);
     try {
       if (navigator.share) {
@@ -249,7 +254,8 @@ export default function ResultView({
           await navigator.share({ files: [file], text });
           return;
         }
-        await navigator.share({ text, url: siteUrl() });
+        // 링크는 text 안에 이미 있음 (url 을 따로 넘기면 앱에 따라 링크가 두 번 붙음)
+        await navigator.share({ text });
         return;
       }
       await copyLink();
@@ -263,7 +269,7 @@ export default function ResultView({
   async function copyLink() {
     if (!rec) return;
     try {
-      await navigator.clipboard.writeText(`${shareText()}\n${siteUrl()}`);
+      await navigator.clipboard.writeText(shareMessage());
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -275,7 +281,7 @@ export default function ResultView({
     if (!rec) return;
     // 공유 텍스트: 결과 유형 + 서비스 URL (개인 생년월일/생시 미포함 — 명세 F6/4)
     const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-      shareText(),
+      `${shareText()}\n테스트 하러가기👉`,
     )}&url=${encodeURIComponent(siteUrl())}`;
     window.open(url, "_blank", "noopener,noreferrer");
   }
