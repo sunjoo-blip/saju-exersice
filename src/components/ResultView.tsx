@@ -170,10 +170,6 @@ export default function ResultView({
   const { saju } = base;
   const recos = rec?.recommendations ?? [];
   const cardRef = useRef<HTMLDivElement>(null);
-  // 안드로이드 크롬은 navigator.share() 호출 시 탭 직후의 짧은 사용자 활성화(user activation)가
-  // 필요하다. 공유 이미지를 즉석에서 렌더(toPng ×3)하면 그 사이 활성화가 만료돼 공유 시트가
-  // 안 뜬다. 그래서 잠금 해제 직후 미리 파일을 만들어 캐싱해 두고, 탭 시 동기적으로 공유한다.
-  const shareFileRef = useRef<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -247,14 +243,8 @@ export default function ResultView({
     setSharing(true);
     try {
       if (navigator.share) {
-        // 미리 캐싱해 둔 이미지가 있으면 그걸로 즉시 공유(안드로이드 user activation 유지).
-        // 캐시가 아직 없으면 느린 즉석 렌더 대신 링크만 공유해 공유 시트를 반드시 띄운다.
-        const file = locked ? null : shareFileRef.current;
-        if (file && navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file], text });
-          return;
-        }
-        // 링크는 text 안에 이미 있음 (url 을 따로 넘기면 앱에 따라 링크가 두 번 붙음)
+        // 공유 멘트만 보냄. 이미지를 같이 넘기면 카카오톡 등은 글을 버리고 사진만 보내서
+        // (이미지는 '이미지 저장' 버튼으로 따로). 링크는 text 안에 이미 있음 (url 을 따로 넘기면 앱에 따라 링크가 두 번 붙음)
         await navigator.share({ text });
         return;
       }
@@ -317,32 +307,6 @@ export default function ResultView({
       도전해보는 건 어떨까요?
     </>
   );
-  /**
-   * 잠금이 풀리고 결과가 준비되면 공유 이미지를 백그라운드에서 미리 렌더해 캐싱한다.
-   * (안드로이드 크롬 공유 시트가 안 뜨던 문제 — shareFileRef 주석 참고)
-   */
-  useEffect(() => {
-    if (locked || !rec || !cardRef.current) return;
-    let cancelled = false;
-    shareFileRef.current = null;
-    // 디자인을 빠르게 넘겨볼 때마다 렌더하지 않도록, 멈춘 뒤 잠깐 기다렸다가 한 번만
-    const t = setTimeout(async () => {
-      try {
-        const blob = await (await fetch(await renderCard())).blob();
-        if (!cancelled) {
-          shareFileRef.current = new File([blob], capFileName(capStyle, rec.typeName), { type: "image/png" });
-        }
-      } catch {
-        // 미리 렌더 실패 시엔 탭 시점에 링크 공유로 폴백한다.
-      }
-    }, 800);
-    return () => {
-      cancelled = true;
-      clearTimeout(t);
-    };
-    // rec/locked/디자인이 바뀌면 캐시 재생성
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [locked, rec, capStyle]);
 
   /**
    * 잠금 해제 = 오붓 카카오 로그인으로 보냄.
