@@ -250,8 +250,6 @@ function Landing({
 
   return (
     <div className="landing">
-      <Brand right={<span className="pill">무료 · 1분</span>} />
-
       <div className="ny-hero">
         <span className="ny-badge">
           <Clover size={14} color="#CDEFD2" />
@@ -321,7 +319,7 @@ function Landing({
         >
           {verifying ? "확인 중…" : "내 새해 운동 부적 받기"}
         </button>
-        <p className="ny-under">액운은 막고, 운동운은 올리고 · 무료 1분</p>
+        <p className="ny-under">액운은 막고, 운동운은 올리고</p>
       </div>
 
       <section className="roster">
@@ -388,6 +386,7 @@ function Loading() {
         <i />
         <i />
       </div>
+      <p className="ny-load-eta">⏱ 30초밖에 안 걸려요!</p>
     </div>
   );
 }
