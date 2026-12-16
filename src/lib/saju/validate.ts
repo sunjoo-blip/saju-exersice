@@ -17,7 +17,9 @@ export const sajuInputSchema = z
   })
   .refine(
     (v) => {
-      // 간단한 일자 유효성 (양력 기준). 음력은 라이브러리에서 재검증됨.
+      // 간단한 일자 유효성 (양력 기준). 음력은 라이브러리(lunar-typescript)에서 재검증되므로 건너뜀.
+      // (음력 2월은 29·30일이 존재할 수 있어 양력 월 일수로 막으면 오탐)
+      if (v.isLunar) return true;
       const dim = new Date(v.year, v.month, 0).getDate();
       return v.day <= dim;
     },
