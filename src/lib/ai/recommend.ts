@@ -19,7 +19,8 @@ import { fillTargets } from "../exercise/pick";
 function reasoningOptions(model: string): Record<string, string> {
   const override = process.env.OPENAI_REASONING_EFFORT;
   if (override) return { reasoning_effort: override };
-  if (/^gpt-5/.test(model)) return { reasoning_effort: "minimal" };
+  // gpt-5.4 계열은 'minimal' 미지원(none/low/medium/high/xhigh)이라 'none' 사용.
+  if (/^gpt-5/.test(model)) return { reasoning_effort: "none" };
   if (/^o\d/.test(model)) return { reasoning_effort: "low" };
   return {};
 }
@@ -56,7 +57,7 @@ export async function generateRecommendation(
   nickname?: string,
 ): Promise<Recommendation> {
   const openai = getClient();
-  const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
+  const model = process.env.OPENAI_MODEL || "gpt-5.4-mini";
 
   let raw: string | null = null;
   try {
